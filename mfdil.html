@@ -959,6 +959,8 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           const r = await api('POST', '/api/why', { itemId, intent: b.dataset.ask, chosen: tutor.dataset.chosen || null });
           box.classList.remove('busy');
           $('.a', box).textContent = r.text;
+          // Tekrarda şıklar karışıktır; öğretmen sorunun özgün harflerini kullanır.
+          if (tutor.dataset.letters) box.insertAdjacentHTML('beforeend', `<p class="note">Öğretmenin harfleri ekrandakinden farklı olabilir. Onun harfi → ekrandaki: ${esc(tutor.dataset.letters)}</p>`);
         } catch (err) { box.remove(); b.disabled = false; toast(err.message); }
       };
     });
@@ -2262,7 +2264,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 
   // Tekrar çözme: cevap gizli, seçince açılır. Sunucuda tekrar deneme olarak kaydedilir
   // (puana ve teşhise girmez); doğruysa soru "düzeldi" sayılır ve bir sonraki tekrar aralığına geçer.
-  // Şıklar karışık gelir ki yer ezberi işe yaramasın; cevaptan sonra özgün sıraya döner (açıklamadaki harfler o sıraya göre).
+  // Şıklar karışık gelir ki yer ezberi işe yaramasın; cevaptan sonra da yerlerinde kalır.
   // Anlam bütünlüğü sorusunda şıklar cümle numarası olduğu için karışmaz.
   function runRetry(list) {
     const box = $('#v-mistakes');
@@ -2299,13 +2301,19 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen }); }
         catch (err) { if (!alive(seq)) return; $('#rt-fb').innerHTML = `<p class="err">${esc(err.message)}</p>`; $$('.opt', box).forEach((x) => (x.disabled = false)); answered = false; return; }
         if (!alive(seq)) return;
-        r.chosen = chosen;
         if (r.correct) ok++;
-        $('.opts', box).innerHTML = optsHtml(it.options, 'div');
-        paintOptions(box, r, chosen);
+        // Şıklar yerinde kalır: sonuç ekrandaki harflerle gösterilir, sunucuya özgün harf gider.
+        r.options = shown.map((o) => ({ ...r.options.find((x) => x.key === o.orig), key: o.key }));
+        r.answer = shown.find((o) => o.orig === r.answer).key;
+        r.chosen = b.dataset.k;
+        $('.opts', box).innerHTML = optsHtml(shown, 'div');
+        paintOptions(box, r, r.chosen);
         const last = i + 1 >= list.length;
-        $('#rt-fb').innerHTML = (fixedOrder ? '' : '<p class="note" style="margin:10px 0 0">Şıklar özgün sırasına döndü.</p>') + feedbackHtml(r, { flag: false }) + evidenceHtml(it, r)
+        $('#rt-fb').innerHTML = feedbackHtml(r, { flag: false }) + evidenceHtml(it, r)
           + `<div class="actions"><button class="btn" id="rt-nx">${last ? 'Tekrarı bitir' : 'Sonraki soru'}</button></div>`;
+        const tutor = $('#rt-fb [data-tutor]');
+        tutor.dataset.chosen = chosen;
+        if (!fixedOrder) tutor.dataset.letters = shown.map((o) => `${o.orig} → ${o.key}`).sort().join(', ');
         wireFeedback($('#rt-fb'), it.id);
         wireEvidence($('#rt-fb'), r);
         const nx = () => { i++; q(); };
