@@ -85,6 +85,10 @@ nav .count{display:inline-grid;place-items:center;min-width:18px;height:18px;pad
 .streak .bar{position:absolute;left:14px;right:0;bottom:0;height:2px;background:var(--form-soft)}
 .streak .bar i{display:block;height:100%;background:var(--form);transition:width .4s}
 .streak.idle b{color:var(--ink-2)}
+/* Bağlantı durumu: yalnız çevrimdışıyken ya da gönderilmeyi bekleyen kayıt varken görünür */
+.net{position:sticky;top:0;z-index:30;background:var(--tint);border-bottom:1px solid var(--form-line);font-size:14px;color:var(--ink-2)}
+.net .wrap{padding-top:8px;padding-bottom:8px}
+.net b{color:var(--ink)}
 @media (max-width:640px){.streak{order:1;padding:6px 0 7px 10px}.streak .tm{display:none}}
 @media (max-width:640px){header{position:static}header .wrap{height:auto;flex-wrap:wrap;padding-top:10px;gap:4px}nav{margin:0 -10px;width:calc(100% + 20px);padding-bottom:4px;flex-wrap:wrap;overflow:visible}nav button{padding:7px 9px;font-size:14.5px}
   /* Hesap ve Çıkış logonun yanına çıkar, dört ana bölüm alt satırda tek sıra kalır. */
@@ -468,6 +472,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     <div class="streak" id="streak" hidden></div>
   </div>
 </header>
+<div class="net" id="net" role="status" hidden><div class="wrap"></div></div>
 
 <main id="main" tabindex="-1">
   <!-- giriş: tez = gerçek bir soru -->
@@ -587,6 +592,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     <p class="label">Hesap</p>
     <h1>Hesap ve sınav kayıtların</h1>
     <div class="sheet field" id="d-real" style="margin:18px 0 16px"></div>
+    <div class="sheet field" id="d-offline" style="margin:0 0 16px"></div>
     <div class="sheet field" id="d-phone" style="margin:0 0 16px"></div>
     <div class="sheet field" id="d-account"></div>
   </section>
@@ -630,20 +636,217 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   let measureTimer = null;
   const alive = (seq) => seq === viewSeq;
 
-  async function api(method, path, body) {
+  async function request(method, path, body, timeout) {
     let res;
     try {
       res = await fetch(API + path, {
         method,
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
         body: body ? JSON.stringify(body) : undefined,
+        signal: timeout ? AbortSignal.timeout(timeout) : undefined,
       });
     } catch { throw Object.assign(new Error('Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'), { offline: true }); }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && token) { setToken(null); show('auth'); }
-    if (!res.ok) throw new Error(data.error || 'İstek başarısız oldu, tekrar dene.');
+    if (!res.ok) throw Object.assign(new Error(data.error || 'İstek başarısız oldu, tekrar dene.'), { status: res.status });
     return data;
   }
+
+  // ---------- çevrimdışı ----------
+  // Paket (sorular cevaplarıyla, sözlük, metinler, kelimeler) IndexedDB'de durur; internet yokken istekleri offline.js
+  // cevaplar (yds-ai/src/offline.js). Yazan istekler kimlik (op) ve zamanla sıraya girer, bağlantı gelince sırayla
+  // gönderilir; sunucu aynı kimliği ikinci kez işlemez. Sıra boşalmadan paket yenilenmez.
+  const QUEUED = new Set(['/api/answer', '/api/groups/done', '/api/words/practice', '/api/mark', '/api/brief-seen', '/api/vocab', '/api/words/pick', '/api/library/word']);
+  const PACK_AGE = 12 * 36e5, PACK_ANSWERS = 20; // bu kadar eskiyince ya da bu kadar cevaptan sonra paket yenilenir
+  const off = { mod: null, pack: null, local: null, count: 0, down: 0, rev: 0, sending: null, refreshing: null };
+  const newOp = () => crypto.randomUUID();
+  const idb = (() => {
+    let db;
+    const open = () => (db ??= new Promise((ok, no) => {
+      const q = indexedDB.open('mfdil', 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('kv'); q.result.createObjectStore('queue', { autoIncrement: true, keyPath: 'k' }); };
+      q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+    }));
+    const run = async (name, mode, fn) => {
+      const tx = (await open()).transaction(name, mode);
+      const req = fn(tx.objectStore(name));
+      return new Promise((ok, no) => { tx.oncomplete = () => ok(req?.result); tx.onerror = tx.onabort = () => no(tx.error); });
+    };
+    return {
+      get: (k) => run('kv', 'readonly', (t) => t.get(k)),
+      set: (k, v) => run('kv', 'readwrite', (t) => t.put(v, k)),
+      del: (k) => run('kv', 'readwrite', (t) => t.delete(k)),
+      queue: () => run('queue', 'readonly', (t) => t.getAll()),
+      push: (v) => run('queue', 'readwrite', (t) => t.put(v)),
+      drop: (k) => run('queue', 'readwrite', (t) => t.delete(k)),
+    };
+  })();
+  const offUser = () => off.pack?.me.email;
+  const myQueue = async () => (await idb.queue()).filter((x) => x.user === offUser());
+
+  async function loadOffline() {
+    try {
+      const pack = await idb.get('pack');
+      if (!pack) return;
+      off.mod = await import('./offline.js');
+      off.local = (await idb.get('local')) ?? off.mod.emptyLocal();
+      off.pack = pack;
+      off.count = (await myQueue()).length;
+    } catch { off.pack = null; }
+  }
+  // Paket yalnız sahibinin hesabında kullanılır: başka hesapla girilince silinir.
+  async function claimOffline() {
+    if (!off.pack) return;
+    const m = await request('GET', '/api/me');
+    if (m.email !== offUser()) await dropPack();
+  }
+  async function dropPack() {
+    off.pack = off.local = null; off.count = 0; off.rev++;
+    await idb.del('pack').catch(() => {}); await idb.del('local').catch(() => {});
+    paintNet();
+  }
+
+  const isDown = () => !navigator.onLine || Date.now() < off.down;
+  function paintNet() {
+    const el = $('#net');
+    const n = off.count, away = isDown();
+    el.hidden = !token || !off.pack || (!away && !n);
+    $('.wrap', el).innerHTML = away
+      ? `<b>Çevrimdışısın.</b> Test, kelime, hata tekrarı ve okuma çalışıyor.${n ? ` <span class="num">${n}</span> kayıt bağlantı gelince hesabına işlenecek.` : ''}`
+      : `<span class="num">${n}</span> kayıt hesabına gönderiliyor…`;
+  }
+
+  // Paketten cevap verir; desteklenmeyen istekte undefined döner. queue: kayıt sıraya da girer.
+  async function serveLocal(method, path, body, queue) {
+    if (!off.mod.supports(method, path)) return undefined;
+    const draft = method === 'GET' ? off.local : structuredClone(off.local);
+    const out = off.mod.handle(off.pack, draft, method, path, body);
+    if (method === 'GET') return out;
+    if (queue) {
+      await idb.push({ user: offUser(), method, path, body, tries: 0 });
+      off.count++;
+    }
+    off.local = draft; off.rev++;
+    await idb.set('local', off.local);
+    paintNet();
+    return out;
+  }
+
+  async function api(method, path, body) {
+    const name = path.split('?')[0];
+    const queued = method === 'POST' && QUEUED.has(name);
+    if (queued) body = { op: newOp(), at: new Date().toISOString(), ...body };
+    const can = off.pack && off.mod.supports(method, path);
+    if (off.pack && off.count && !isDown()) flush();
+    // Sırada kayıt varken sunucunun hali eskidir: desteklenen istek paketten, diğerleri sıra gittikten sonra sunucudan.
+    if (can && (isDown() || off.count)) return serveLocal(method, path, body, queued);
+    if (off.pack && off.count) await off.sending;
+    const next = off.pack && name === '/api/next' && !path.includes('peek=');
+    let data;
+    try { data = await request(method, next ? path + '&keys=1' : path, body, can ? (/word/.test(name) ? 30000 : 10000) : 0); }
+    catch (err) {
+      if (!err.offline || !can) throw err;
+      off.down = Date.now() + 2e4;
+      paintNet();
+      return serveLocal(method, path, body, queued);
+    }
+    if (off.down) { off.down = 0; paintNet(); }
+    if (can) await keepLocal(method, name, path, body, data, queued).catch(() => {});
+    return data;
+  }
+  // Çevrimiçi yapılanlar da pakete işlenir ki bağlantı kesilince kaldığı yerden sürsün.
+  async function keepLocal(method, name, path, body, data, queued) {
+    if (data.full) { for (const it of data.full) off.local.items[it.id] = it; delete data.full; }
+    else if (name === '/api/words' && method === 'GET') Object.assign(off.local, { words: data, added: [], groups: {}, hard: {} });
+    else if (queued) return void (await serveLocal(method, path, body, false));
+    else return;
+    off.rev++;
+    await idb.set('local', off.local);
+  }
+
+  function flush() {
+    return (off.sending ??= (async () => {
+      let sent = 0, lost = 0;
+      try {
+        for (const x of await myQueue()) {
+          try { await request(x.method, x.path, x.body, 20000); sent++; }
+          catch (err) {
+            if (err.offline) { off.down = Date.now() + 2e4; break; }
+            if (err.status === 401) break;
+            if (err.status === 429 || err.status >= 500) {
+              // Geçici hata: sonra yeniden. Aynı kayıt beş kez takılırsa sona alınır, arkasındakiler beklemesin.
+              x.tries++;
+              if (x.tries % 5 === 0) { await idb.drop(x.k); delete x.k; }
+              await idb.push(x);
+              break;
+            }
+            lost++; // sunucu kaydı kabul etmiyor (ör. soru kaldırılmış): yeniden denemek sonucu değiştirmez
+          }
+          await idb.drop(x.k);
+          off.count = Math.max(0, off.count - 1);
+          paintNet();
+        }
+        off.count = (await myQueue()).length;
+      } catch {}
+      off.sending = null;
+      paintNet();
+      if (sent + lost && !off.count && token) {
+        toast(`${sent} çevrimdışı kayıt hesabına işlendi${lost ? `, ${lost} tanesi kabul edilmedi` : ''}`);
+        await refreshPack(true).catch(() => {});
+        if (!$('#v-dash').hidden) renderDash();
+      }
+    })());
+  }
+
+  async function fetchPack() {
+    const rev = off.rev;
+    const pack = await request('GET', '/api/offline');
+    if (off.pack && (rev !== off.rev || off.count)) return false; // bu arada yeni kayıt oldu: eldeki paket kalır, sonra yenilenir
+    off.mod ??= await import('./offline.js');
+    const local = off.mod.emptyLocal();
+    await idb.set('pack', pack); await idb.set('local', local);
+    off.pack = pack; off.local = local;
+    return true;
+  }
+  const refreshPack = async (force) => {
+    if (!off.pack || off.count || isDown() || off.refreshing) return;
+    if (!force && Date.now() - Date.parse(off.pack.at) < PACK_AGE && off.local.attempts.length < PACK_ANSWERS) return;
+    off.refreshing = fetchPack();
+    try { await off.refreshing; } finally { off.refreshing = null; }
+  };
+  const wake = () => { off.down = 0; paintNet(); if (off.count && token && navigator.onLine) flush(); };
+  addEventListener('online', wake);
+  addEventListener('offline', paintNet);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  setInterval(() => { if (off.pack && token && (off.count || !$('#net').hidden)) wake(); }, 3e4);
+
+  async function renderOffline() {
+    const box = $('#d-offline');
+    if (!('indexedDB' in window)) { box.hidden = true; return; }
+    const p = off.pack;
+    box.innerHTML = `<span class="label">Çevrimdışı kullanım</span>
+      <p class="muted" style="margin:0">${p
+        ? `Bu cihaz hazır: <b class="num">${p.items.length}</b> soru, <b class="num">${p.library.length}</b> okuma metni, <b class="num">${p.lexicon.length}</b> kelimelik sözlük, kelime grupların ve hata defterin. Son güncelleme ${fmtDate(p.at)}; internet varken kendiliğinden yenilenir.`
+        : 'Seviyene uygun yaklaşık 300 soruyu, okuma metinlerini, sözlüğü, kelime gruplarını ve hata defterini bu cihaza indir. İnternet yokken çözdüklerin bağlantı gelince hesabına işlenir.'}</p>
+      <div class="actions"><button class="btn ${p ? 'ghost' : ''}" id="of-get">${p ? 'Şimdi yenile' : 'Çevrimdışı kullanıma hazırla'}</button>${p ? '<button class="link small" id="of-del">Bu cihazdan sil</button>' : ''}</div>
+      <p class="note" id="of-msg">Denemeler, seviye ölçümü ve öğretmene sorma internet ister.${isIOS && !standalone() ? ' iPhone\'da önce ana ekrana ekle; yoksa Safari indirilenleri bir süre sonra silebilir.' : ''}</p>`;
+    $('#of-get').onclick = async (e) => {
+      const b = e.currentTarget;
+      b.disabled = true; b.textContent = 'İndiriliyor…';
+      try {
+        if (off.count) await flush();
+        const ok = !off.count && await fetchPack();
+        navigator.storage?.persist?.().catch(() => {});
+        toast(ok ? 'Bu cihaz çevrimdışı kullanıma hazır' : 'Bekleyen kayıtlar gönderilmeden paket yenilenemez');
+        renderOffline();
+      } catch (err) { b.disabled = false; b.textContent = 'Tekrar dene'; $('#of-msg').textContent = err.status || err.offline ? err.message : 'Cihaza kaydedilemedi. Boş yer olduğundan ve gizli pencerede olmadığından emin ol.'; }
+    };
+    if ($('#of-del')) $('#of-del').onclick = async () => {
+      if (off.count) return toast(`${off.count} kayıt henüz gönderilmedi; önce internete bağlan`);
+      await dropPack(); renderOffline();
+    };
+  }
+
   function setToken(t) { token = t; store.set('yds-token', t); }
 
   function toast(msg) {
@@ -690,7 +893,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     paint();
     return toggle;
   }
-  const unstrike = (root) => $$('.optrow', root).forEach((r) => { r.classList.remove('struck'); $('.strike', r).remove(); });
+  const unstrike = (root) => $$('.optrow', root).forEach((r) => { r.classList.remove('struck'); $('.strike', r)?.remove(); });
 
   // Sonra bak: soru hata defterindeki "sonra bak" listesine girer (doğru çözülse de).
   function wireMark(btn, itemId, on = false) {
@@ -1038,7 +1241,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           const r = await api('POST', '/api/reset/confirm', { token: resetToken, password });
           resetToken = null;
           history.replaceState(null, '', location.pathname + location.search);
-          setToken(r.token); $('#password').value = ''; setMode('login');
+          setToken(r.token); await claimOffline(); $('#password').value = ''; setMode('login');
           toast('Şifren değişti');
           await boot();
         }
@@ -1051,7 +1254,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     try {
       const path = { login: '/api/login', reset: '/api/reset' }[authMode];
       const r = await api('POST', path, { email, password, ...(authMode === 'reset' ? { code: $('#code').value } : {}) });
-      setToken(r.token);
+      setToken(r.token); await claimOffline();
       $('#password').value = ''; $('#code').value = '';
       if (r.recoveryCode) showRecovery(r.recoveryCode, boot);
       else await boot();
@@ -1117,6 +1320,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const perSession = p.session_pref === 'long' ? 30 : 15;
     const sessions = Math.max(1, Math.round(p.weekly_minutes / perSession));
     const fresh = rep.answered === 0;
+    const canPlace = me.placed === false && !me.realScores.length && rep.answered < 10 && !isDown();
 
     $('#d-today').innerHTML = `
       <span class="label">Bugün</span>
@@ -1128,11 +1332,13 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       <p class="small faint" style="margin:0">Haftada ${p.weekly_minutes} dk ayırdın: yaklaşık ${sessions} oturum × ${perSession} dk.</p>
       ${fresh ? '' : habitLine(rep.habit)}${(setStreak(rep.habit), '')}
       <div class="actions">
-        <button class="btn" id="start">${fresh ? 'İlk teste başla' : 'Teste başla'}</button>
+        ${canPlace ? '<button class="btn" id="start-place">Seviyeni bul · 12 soru</button>' : ''}
+        <button class="btn ${canPlace ? 'ghost' : ''}" id="start">${fresh ? 'İlk teste başla' : 'Teste başla'}</button>
         ${rep.review.due ? `<button class="btn ghost" id="start-review">${rep.review.due} soru tekrar</button>` : ''}
         ${me.dueGroups ? `<button class="btn ghost" id="start-vocab">${me.dueGroups} grup kelime tekrarı</button>` : ''}
       </div>`;
     $('#start').onclick = () => startStudy();
+    if (canPlace) $('#start-place').onclick = renderPlacement;
     if ($('#start-review')) $('#start-review').onclick = startReview;
     if ($('#start-vocab')) $('#start-vocab').onclick = renderWords;
     const seq = viewSeq;
@@ -1362,6 +1568,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   const keyBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
   async function renderPhone() {
+    renderOffline();
     const box = $('#d-phone');
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
     const canPush = reg && 'PushManager' in window && 'Notification' in window;
@@ -1375,7 +1582,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       : '<p class="small muted" style="margin:0">Tarayıcının menüsünden <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b> ile telefona kurabilirsin.</p>';
     box.innerHTML = `<span class="label">Telefonda</span>
       ${install}
-      <p class="small muted" style="margin:10px 0 0">Açtığın okuma metinleri internet yokken de açılır. Hepsini indirmek için Okuma sayfasındaki düğmeyi kullan.</p>
+      <p class="small muted" style="margin:10px 0 0">İnternetsiz çalışmak için yukarıdaki çevrimdışı paketi indir.</p>
       <div class="remind"><label class="chk"><input type="checkbox" id="ph-on" ${st.on ? 'checked' : ''} ${canPush && st.key ? '' : 'disabled'}> Günlük hatırlatma</label>
         <select id="ph-hour" aria-label="Hatırlatma saati" ${canPush && st.key ? '' : 'disabled'}>${Array.from({ length: 17 }, (_, k) => k + 7).map((h) => `<option value="${h}" ${h === hour ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></div>
       <p class="small muted" style="margin:6px 0 0" id="ph-note">${!canPush ? (isIOS && !standalone() ? 'Hatırlatma için önce ana ekrana ekle, sonra uygulamadan aç.' : 'Bu tarayıcı bildirim desteklemiyor.') : !st.key ? 'Hatırlatma yakında açılacak.' : 'O gün hiç soru çözmediysen seçtiğin saatte tek bir bildirim gelir.'}</p>`;
@@ -1439,6 +1646,11 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     try { data = await api('GET', '/api/next' + qs); }
     catch (err) { return alive(seq) && errBox(box, err.message, () => startStudy(opts)); }
     if (!alive(seq)) return;
+    if (data.exhausted && data.offline) {
+      box.innerHTML = `<div class="sheet field"><span class="label">Çevrimdışı</span><h2>İndirdiğin sorulardan burada çözmediğin kalmadı</h2><p class="muted">İnternete bağlanınca yenileri kendiliğinden iner. Bu arada yanlışlarını ya da kelimelerini tekrar edebilirsin.</p><div class="actions"><button class="btn" id="b-mk">Hata defteri</button><button class="btn ghost" id="b-dash">Bugün ekranına dön</button></div></div>`;
+      $('#b-mk').onclick = renderMistakes; $('#b-dash').onclick = renderDash;
+      return;
+    }
     if (data.exhausted && opts.skill) {
       box.innerHTML = `<div class="sheet field"><span class="label">${esc(data.skillLabel)}</span><h2>Bu konuda çözmediğin soru kalmadı</h2><p class="muted">Yeni sorular üretilmek üzere sıraya alındı; birkaç saat içinde gelir. Bu arada başka bir konu seçebilir ya da hata defterinden yanlışlarını tekrar edebilirsin.</p><div class="actions"><button class="btn" id="b-dash">Bugün ekranına dön</button><button class="btn ghost" id="b-mk">Hata defteri</button></div></div>`;
       $('#b-mk').onclick = renderMistakes; $('#b-dash').onclick = renderDash;
@@ -1456,6 +1668,43 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     }
     if (data.step.phase === 'brief') return renderBrief(data, opts);
     runTest({ ...data, opts });
+  }
+
+  // Yerleştirme testi: her cevap bir sonraki sorunun zorluğunu belirler; doğru/yanlış test bitene kadar söylenmez.
+  function renderPlacement() {
+    show('study');
+    const box = $('#v-study');
+    const seq = viewSeq;
+    const answers = [];
+    const ask = async () => {
+      keyHandler = null;
+      box.innerHTML = '<div class="skeleton" style="height:300px"></div>';
+      let d;
+      try { d = await api('POST', '/api/placement', { answers }); } catch (err) { return alive(seq) && errBox(box, err.message, ask); }
+      if (!alive(seq)) return;
+      if (d.done) {
+        const text = { up: 'Ortalama başlangıcın üstündesin: testlerin daha zor sorularla açılacak.', down: 'Testlerin daha kolay sorularla açılacak ve sen ilerledikçe zorlaşacak.', same: 'Testlerin orta seviyeden açılacak.' }[d.start] ?? 'Seviyen zaten belirlenmiş.';
+        box.innerHTML = `<div class="sheet result-hero">${d.total ? `<div><span class="label">Seviye testi bitti</span><div class="big" style="margin-top:8px">${d.correct}<span class="faint" style="font-size:.5em">/${d.total}</span></div></div>` : ''}
+          <p class="muted" style="flex:1;min-width:220px;margin:0">${text} Sorular cevabına göre zorlaştığı için yarısını yapmak olağandır; bu sonuç YDS puanı tahmini değildir.</p></div>
+          <div class="actions"><button class="btn" id="pl-go">İlk teste başla</button><button class="btn ghost" id="pl-dash">Bugün ekranına dön</button></div>`;
+        $('#pl-go').onclick = () => startStudy(); $('#pl-dash').onclick = renderDash;
+        $('#pl-go').focus({ preventScroll: true });
+        return;
+      }
+      const it = d.item;
+      box.innerHTML = `<div class="qhead"><span class="qno">${d.index + 1}</span><div class="qmeta"><span class="label">Seviye testi · ${d.index + 1} / ${d.total}</span><span class="small faint">Bilmediğinde tahmin etme, "Bilmiyorum" de: seviyen daha doğru çıkar.</span></div></div>
+        ${passageHtml({ ...it, sentences: [] }, false)}<p class="stem">${gaps(esc(it.stem))}</p>
+        <div class="opts" role="group" aria-label="Şıklar">${optsHtml(it.options)}</div>
+        <div class="actions"><button class="btn ghost" id="pl-skip">Bilmiyorum</button><button class="link small" id="pl-quit">Vazgeç</button></div>`;
+      let picked = false;
+      const pick = (chosen) => { if (picked) return; picked = true; answers.push({ itemId: it.id, chosen }); ask(); };
+      $$('.opt', box).forEach((b) => (b.onclick = () => pick(b.dataset.k)));
+      $('#pl-skip').onclick = () => pick('-');
+      $('#pl-quit').onclick = renderDash;
+      keyHandler = (e) => { const k = e.key.toUpperCase(); if (KEYS.includes(k)) { e.preventDefault(); pick(k); } };
+      window.scrollTo(0, 0);
+    };
+    ask();
   }
 
   function renderBrief({ step, brief }, opts = {}) {
@@ -1524,6 +1773,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       };
 
       const seq = viewSeq;
+      const op = newOp(); // tekrar basılınca aynı cevap ikinci kez yazılmasın
       const pick = async (b) => {
         if (answered) return;
         answered = true;
@@ -1533,7 +1783,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         $$('.opt', box).forEach((x) => (x.disabled = true));
         b.classList.add('picked');
         let r;
-        try { r = await api('POST', '/api/answer', { itemId: it.id, chosen: b.dataset.k, ms, hinted }); }
+        try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen: b.dataset.k, ms, hinted }); }
         catch (err) { if (!alive(seq)) return; $('#fb').innerHTML = `<p class="err">${esc(err.message)}</p>`; $$('.opt', box).forEach((x) => (x.disabled = false)); b.classList.remove('picked'); answered = false; return; }
         if (!alive(seq)) return;
         r.chosen = b.dataset.k;
@@ -1579,12 +1829,12 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           <div><span class="label">Test bitti · ${esc(step.skillLabel)}</span><div class="big" style="margin-top:8px">${ok}<span class="faint" style="font-size:.5em">/${state.results.length}</span></div></div>
           <p class="muted" style="flex:1;min-width:220px;margin:0">${ok === state.results.length ? 'Hepsi doğru. Sıradaki konuyu bu sonuca bakarak seçeceğiz.' : 'Yanlışların gerekçeleriyle hata defterine düştü; yarın tekrar sırana girer.'}${opts.timed ? ` ${state.results.filter((x) => x.inTime).length}/${state.results.length} soruyu hedef sürede cevapladın.` : ''}</p>
         </div>
-        <div class="actions" style="margin-bottom:22px"><button class="btn" id="s-next">${opts.trap ? 'Bu tuzakla devam et' : opts.skill ? 'Bu konuyla devam et' : opts.timed ? 'Bir süreli test daha' : 'Sonraki teste geç'}</button><button class="btn ghost" id="s-dash">Bugün ekranına dön</button></div>
+        <div class="actions" style="margin-bottom:22px"><button class="btn" id="sum-next">${opts.trap ? 'Bu tuzakla devam et' : opts.skill ? 'Bu konuyla devam et' : opts.timed ? 'Bir süreli test daha' : 'Sonraki teste geç'}</button><button class="btn ghost" id="s-dash">Bugün ekranına dön</button></div>
         ${explainAtEnd ? state.results.map((x, i) => `<div class="sheet field" style="margin-bottom:14px" data-i="${i}"><span class="label">Soru ${i + 1}</span>${passageHtml(x.it)}<p class="stem">${gaps(esc(x.it.stem))}</p><div class="opts">${optsHtml(x.r.options, 'div')}</div>${feedbackHtml(x.r)}${evidenceHtml(x.it, x.r)}</div>`).join('') : ''}`;
       if (explainAtEnd) state.results.forEach((x, i) => { const c = $(`[data-i="${i}"]`, box); paintOptions(c, x.r, x.r.chosen); wireFeedback(c, x.it.id); wireSentences(c, x.it); wireEvidence(c, x.r); });
-      $('#s-next').onclick = () => startStudy(opts);
+      $('#sum-next').onclick = () => startStudy(opts);
       $('#s-dash').onclick = renderDash;
-      $('#s-next').focus({ preventScroll: true });
+      $('#sum-next').focus({ preventScroll: true });
       keyHandler = (e) => { if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); startStudy(opts); } };
     };
 
@@ -1597,6 +1847,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   function clearLocal() {
     try { for (const k of Object.keys(localStorage)) if (k.startsWith("yds-measure-")) localStorage.removeItem(k); } catch {}
     if (window.caches) caches.delete('mfdil-lib').catch(() => {}); // çevrimdışı okuma önbelleği (sw.js)
+    const user = offUser();
+    if (user) idb.queue().then((l) => l.filter((x) => x.user === user).forEach((x) => idb.drop(x.k))).catch(() => {});
+    dropPack();
   }
   // form verilmezse sunucu henüz çözülmemiş ilk formu açar
   async function renderMeasure(form) {
@@ -2036,13 +2289,14 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         <div class="opts" role="group" aria-label="Şıklar">${optsHtml(shown, 'button', { strike: true })}</div><div id="rt-fb" aria-live="polite"></div>`;
       wireSentences(box, it);
       const strike = wireStrike(box);
+      const op = newOp();
       const pick = async (b) => {
         if (answered) return;
         answered = true;
         $$('.opt', box).forEach((x) => (x.disabled = true));
         const chosen = shown.find((o) => o.key === b.dataset.k).orig;
         let r;
-        try { r = await api('POST', '/api/answer', { itemId: it.id, chosen }); }
+        try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen }); }
         catch (err) { if (!alive(seq)) return; $('#rt-fb').innerHTML = `<p class="err">${esc(err.message)}</p>`; $$('.opt', box).forEach((x) => (x.disabled = false)); answered = false; return; }
         if (!alive(seq)) return;
         r.chosen = chosen;
@@ -2208,7 +2462,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         <div class="chips" role="group" aria-label="Konu"><button class="chip" data-t="">Hepsi</button>${topics.map((k) => `<button class="chip" data-t="${k}">${esc(TOPIC_TR[k])}</button>`).join('')}</div>
         <div class="chips" role="group" aria-label="Uzunluk"><button class="chip" data-l="">Her uzunluk</button>${[150, 250, 500].map((n) => `<button class="chip" data-l="${n}">${n} kelime</button>`).join('')}</div>
       </div>
-      ${navigator.serviceWorker?.controller ? '<p class="small muted" style="margin:0 0 10px"><button class="link small" id="lib-dl">Çevrimdışı okumak için hepsini indir</button> <span id="lib-dl-n"></span></p>' : ''}
+${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class="link small" id="lib-dl">İnternetsiz okumak ve çalışmak için cihazını hazırla</button></p>'}
       <ul class="lib-list" id="lib-list"></ul>
       <p class="note">Hazırlık forumlarının önerdiği dergiler (New Scientist, Scientific American, The Economist…) telifli olduğu için kopyalanmadı. Onların yerine aynı konuları işleyen ve yeniden kullanımı serbest metinler alındı.</p></div>`;
     const paint = () => {
@@ -2220,15 +2474,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         : '<li><p class="muted" style="padding:16px 4px;margin:0">Bu seçimde metin yok.</p></li>';
       $$('.lib-row', box).forEach((b) => (b.onclick = () => openText(b.dataset.id)));
     };
-    if ($('#lib-dl')) $('#lib-dl').onclick = async () => {
-      $('#lib-dl').disabled = true;
-      let n = 0;
-      for (const t of d.texts) {
-        try { await api('GET', `/api/library/text?id=${encodeURIComponent(t.id)}`); n++; } catch { break; }
-        $('#lib-dl-n').textContent = `${n}/${d.texts.length}`;
-      }
-      $('#lib-dl-n').textContent = n === d.texts.length ? `${n} metin indirildi` : `${n}/${d.texts.length} indirildi, bağlantı kesildi`;
-    };
+    if ($('#lib-dl')) $('#lib-dl').onclick = () => renderAccount();
     $$('[data-t]', box).forEach((b) => (b.onclick = () => { topic = b.dataset.t; store.set('yds-lib-topic', topic); paint(); }));
     $$('[data-l]', box).forEach((b) => (b.onclick = () => { len = b.dataset.l; store.set('yds-lib-len', len); paint(); }));
     paint();
@@ -2305,6 +2551,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const inGroup = (g) => d.words.filter((w) => w.groupId === g.id);
     for (const l of [...wordsSel]) if (!loose.some((w) => w.lemma === l)) wordsSel.delete(l);
     const due = d.groups.filter((g) => g.isDue);
+    const hard = d.words.filter((w) => w.hard > 0);
     const rest = d.groups.filter((g) => !g.isDue).sort((x, y) => (x.due ?? '9').localeCompare(y.due ?? '9'));
     updateDueBadge(due.reduce((n, g) => n + inGroup(g).length, 0));
     const names = new Set(d.groups.map((g) => g.name));
@@ -2328,6 +2575,10 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       <h1 class="h-sm">${due.length ? `Bugün ${due.length} grup tekrar bekliyor` : d.words.length ? 'Bugün tekrar bekleyen grup yok' : 'Henüz kelime toplamadın'}</h1>
       <p class="lede">Soruyu çözdükten sonra metinde bilmediğin kelimeye çift tıkla (telefonda basılı tut), buraya düşer. Biriktirdiklerini seçip grup yap. Grubu açınca kaç tur döneceğini sen yazarsın; her turda kartların sırası karışır. İstersen kart yerine <b>cümlede çalış</b>: kelime eklendiği cümlede boşluk olarak sorulur, yanlış bildiğin turun sonunda bir kez daha gelir.</p>
       ${due.length ? `<div class="sheet field" style="margin-bottom:16px"><span class="label">Bugün</span>${due.map(groupRow).join('')}</div>` : ''}
+      ${hard.length ? `<div class="sheet field" style="margin-bottom:16px"><span class="label">Zorlandıkların · ${hard.length}</span>
+        <p class="muted" style="margin:0">${hard.slice(0, 12).map((w) => esc(w.lemma)).join(', ')}${hard.length > 12 ? '…' : ''}</p>
+        <div class="actions"><button class="btn ghost" id="w-hard">Kartla çalış</button><button class="btn ghost" id="w-hard-ctx" ${d.words.length >= 2 ? '' : 'disabled'}>Cümlede çalış</button></div>
+        <p class="note">Çalışırken bilemediğin kelime buraya girer, grubunda da en başta gelir. Üst üste iki çalışmada bilirsen çıkar. Grupların tekrar günleri değişmez.</p></div>` : ''}
       <div class="sheet field" style="margin-bottom:16px"><span class="label">Topladıkların · <span id="w-n">${loose.length}</span></span>
         ${loose.length ? `<div class="actions" style="margin:0 0 6px"><button class="link small" id="w-ten">Son 10'u seç</button><button class="link small" id="w-all">Hepsini seç</button><button class="link small" id="w-none">Seçimi temizle</button></div>
         <ul class="wl">${loose.map(wordRow).join('')}</ul>
@@ -2344,6 +2595,11 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       ${rest.length ? `<div class="sheet field"><span class="label">Gruplarım</span>${rest.map(groupRow).join('')}</div>` : ''}`;
 
     $('#w-core').onclick = addCore;
+    const hardGroup = { id: null, name: 'Zorlandıkların', reps: 1 };
+    if (hard.length) {
+      $('#w-hard').onclick = () => studyGroup(hardGroup, hard, d.today);
+      $('#w-hard-ctx').onclick = () => studyGroup(hardGroup, hard, d.today, 'ctx', d.words);
+    }
     $$('[data-study]', box).forEach((b) => (b.onclick = () => {
       const g = d.groups.find((x) => x.id === Number(b.dataset.study));
       studyGroup(g, inGroup(g), d.today);
@@ -2421,7 +2677,11 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const box = $('#v-vocab');
     const seq = viewSeq;
     let total = g.reps, round = 1, i = 0;
-    let order = shuffle([...list]);
+    // Zorlanılan kelimeler her turun başında gelir.
+    const mix = (l) => shuffle(l).sort((x, y) => (y.hard > 0) - (x.hard > 0));
+    let order = mix([...list]);
+    const failed = new Set(); // bu çalışmada en az bir kez bilinemeyenler
+    const op = newOp();
     box.innerHTML = `<div class="studyhead"><div><span class="label">${esc(g.name)}${mode === 'ctx' ? ' · cümlede' : ''}</span><div class="small faint num" id="s-pos" aria-live="polite"></div></div>
         <label class="reps">Kaç tur? <input id="s-reps" type="number" min="1" max="20" inputmode="numeric" value="${total}"></label></div>
       <div id="s-card"></div>
@@ -2446,11 +2706,13 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       round++; i = 0; missed = new Set();
       // Yeni turda sıra yeniden karışır; önceki turun son kartı başa gelmez.
       const prev = order.at(-1);
-      order = shuffle([...new Set(order)]);
+      order = mix([...new Set(order)]);
       if (order.length > 1 && order[0] === prev) order.push(order.shift());
       toast(`Tur ${round} · sıra karıştı`);
       return true;
     };
+    // Bilinemeyen kelime turun sonunda bir kez daha sorulur.
+    const miss = (w) => { failed.add(w.lemma); if (!missed.has(w.lemma)) { missed.add(w.lemma); order.push(w); } };
     const card = () => {
       if (!turn()) return;
       pos();
@@ -2461,16 +2723,18 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           <div class="lemma">${esc(w.lemma)}${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''}</div>
           <div id="front"><p class="muted" style="margin:0 0 18px">Anlamını hatırlamaya çalış, sonra kartı çevir. Biliyorsan bakmadan geç.</p><div class="actions" style="justify-content:center;margin:0"><button class="btn" id="reveal">Kartı çevir <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-skip">${last ? 'Bakmadan bitir' : 'Bakmadan geç'} <kbd style="color:inherit;border-color:currentColor">→</kbd></button></div></div>
           <div id="back" hidden><p class="sense">${esc(w.sense)}</p>${ex ? `<p class="ex">${ex}</p>` : ''}${w.exampleTr ? `<p class="ex-tr">${esc(w.exampleTr)}</p>` : ''}${w.exampleSrc ? `<p class="ex-src">Örnek: <a href="https://tatoeba.org/tr/sentences/show/${Number(w.exampleSrc.id)}" target="_blank" rel="noopener">Tatoeba #${Number(w.exampleSrc.id)}</a>, ${esc(w.exampleSrc.by)} · CC BY 2.0 FR</p>` : ''}
-            <button class="btn" id="s-next">${last ? 'Bitir' : 'Sonraki kart'} <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button></div>
+            <div class="actions" style="justify-content:center;margin:0"><button class="btn" id="s-next">Bildim <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-miss">Bilemedim <kbd>←</kbd></button></div></div>
         </div>`;
       const reveal = () => { $('#front').hidden = true; $('#back').hidden = false; $('#s-next').focus({ preventScroll: true }); };
       const next = () => { i++; card(); };
       $('#reveal').onclick = reveal;
       $('#s-skip').onclick = next;
       $('#s-next').onclick = next;
+      $('#s-miss').onclick = () => { miss(w); next(); };
       $('#reveal').focus({ preventScroll: true });
-      // Boşluk: önce çevir, sonra geç. Sağ ok: her zaman sonraki kart (ön yüzde bakmadan geçer).
+      // Boşluk: önce çevir, sonra geç. Sol ok: bilemedim. Sağ ok: her zaman sonraki kart (ön yüzde bakmadan geçer).
       keyHandler = (e) => {
+        if (e.key === 'ArrowLeft' && $('#front').hidden) { e.preventDefault(); miss(w); return next(); }
         if (e.key !== ' ' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         if (e.key === ' ' && !$('#front').hidden) reveal(); else next();
@@ -2509,8 +2773,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           const x = opts.find((y) => y.key === el.dataset.k);
           if (x.ok) el.classList.add('right'); else if (x === o) el.classList.add('wrong');
         });
-        // Yanlış bilinen kelime turun sonunda bir kez daha sorulur.
-        if (!o.ok && !missed.has(w.lemma)) { missed.add(w.lemma); order.push(w); }
+        if (!o.ok) miss(w);
         const again = !o.ok && order.length - 1 > i;
         $('#q-back').hidden = false;
         $('#q-back').innerHTML = `<p class="sense" style="margin-top:18px"><b>${esc(w.lemma)}</b>${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''} · ${esc(w.sense)}</p>
@@ -2535,20 +2798,21 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       finishing = true;
       keyHandler = null;
       $('#s-pos').textContent = `${total} tur bitti`;
+      const result = { op, missed: [...failed], known: list.map((w) => w.lemma).filter((l) => !failed.has(l)) };
       let r, d;
-      try { [r, d] = [await api('POST', '/api/groups/done', { id: g.id, reps: total }), await api('GET', '/api/words').catch(() => null)]; }
+      try { [r, d] = [await (g.id == null ? api('POST', '/api/words/practice', result) : api('POST', '/api/groups/done', { id: g.id, reps: total, ...result })), await api('GET', '/api/words').catch(() => null)]; }
       catch (err) { finishing = false; if (alive(seq)) { $('#s-card').innerHTML = '<div id="s-err"></div>'; errBox($('#s-err'), err.message, finish); } return; }
       if (!alive(seq)) return;
-      const ng = r.group;
-      const plan = !r.counted ? 'Bu grup bugün tekrar beklemiyordu; ek çalışma planı değiştirmedi.'
+      const ng = r.group ?? g;
+      const plan = g.id == null ? 'Bilemediklerin listede kaldı; bildiklerin bir çalışma sonra çıkar.' : !r.counted ? 'Bu grup bugün tekrar beklemiyordu; ek çalışma planı değiştirmedi.'
         : ng.due == null ? 'Bu grubun bütün tekrarları bitti.' : `Sıradaki tekrar ${dayLabel(ng.due, today)}.`;
       // Bugün tekrar bekleyen başka grup varsa önerilir; istemezse öneriyi kapatır.
       const words = (x) => (d?.words ?? []).filter((w) => w.groupId === x.id);
       const dueNext = (d?.groups ?? []).filter((x) => x.isDue && x.id !== g.id && words(x).length);
       const nx = dueNext[0];
       if (d) updateDueBadge(d.groups.filter((x) => x.isDue).reduce((n, x) => n + words(x).length, 0));
-      $('#s-card').innerHTML = `<div class="index" style="text-align:center"><div class="lemma" style="font-size:30px">Grup bitti</div>
-        <p class="muted" style="margin:0 0 18px">${list.length} kelime, ${total} tur. ${plan}</p>
+      $('#s-card').innerHTML = `<div class="index" style="text-align:center"><div class="lemma" style="font-size:30px">${g.id == null ? 'Çalışma bitti' : 'Grup bitti'}</div>
+        <p class="muted" style="margin:0 0 18px">${list.length} kelime, ${total} tur${failed.size ? `, ${failed.size} kelimede zorlandın` : ''}. ${plan}</p>
         ${nx ? `<div class="sheet field" style="text-align:left;margin:0 0 18px"><span class="label">Bugün tekrar bekliyor · ${dueNext.length} grup</span>
           ${dueNext.map((x, k) => `<div class="grp"><div><b>${esc(x.name)}</b> <span class="small muted">· ${words(x).length} kelime</span></div>
             <button class="btn ${k ? 'ghost' : ''}" ${k ? '' : 'id="s-next-g"'} data-next="${x.id}">Çalış</button></div>`).join('')}
@@ -2570,25 +2834,39 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   // ---------- başlangıç ----------
   const GO = { dash: () => renderDash(), measure: () => renderExam(), library: () => renderLibrary(), mistakes: () => renderMistakes(), vocab: () => renderWords(), account: () => renderAccount(), strategy: () => renderStrategy() };
   $$('[data-go]').forEach((b) => (b.onclick = () => GO[b.dataset.go]()));
-  $('#logout').onclick = async () => { try { await api('POST', '/api/logout'); } catch {} clearLocal(); setToken(null); show('auth'); };
+  $('#logout').onclick = async (e) => {
+    const b = e.currentTarget;
+    if (off.count && !b.dataset.sure) {
+      await flush();
+      if (off.count) {
+        toast(`${off.count} kayıt hesabına gönderilmedi. Çıkarsan silinir; yine de çıkmak için tekrar bas.`);
+        b.dataset.sure = '1'; setTimeout(() => delete b.dataset.sure, 6000);
+        return;
+      }
+    }
+    try { await request('POST', '/api/logout'); } catch {}
+    clearLocal(); setToken(null); show('auth'); };
 
   async function boot() {
     renderDemo();
     const m = location.hash.match(/^#reset=([\w-]{20,})$/);
     if (m) { resetToken = m[1]; setMode('confirm'); return show('auth'); }
     if (!token) return show('auth');
+    if (off.count && !isDown()) flush();
     try { me = await api('GET', '/api/me'); }
     catch (err) {
       // Sunucuya ulaşılamıyorsa oturum düşmez: indirilen okuma metinleri açılır (sw.js önbelleği).
-      if (err.offline) { toast('İnternet yok. İndirdiğin okuma metinleri açık.'); return renderLibrary(); }
+      if (err.offline) { toast('İnternet yok. Çevrimdışı çalışmak için bağlıyken Hesap sayfasından cihazını hazırla.'); return renderLibrary(); }
       return show('auth');
     }
     setStreak(me.habit); streakAt = Date.now();
     if (me.profile.target_score == null) return openOnboard();
     renderDash();
+    paintNet();
+    refreshPack().catch(() => {});
   }
   api('GET', '/api/config').then((c) => { emailReset = !!c.emailReset; if (['reset', 'mail'].includes(authMode)) setMode(authMode); }).catch(() => {});
-  boot();
+  loadOffline().then(boot);
 })();
 </script>
 </body>
