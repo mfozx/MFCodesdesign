@@ -89,6 +89,9 @@ nav .count{display:inline-grid;place-items:center;min-width:18px;height:18px;pad
 .net{position:sticky;top:0;z-index:30;background:var(--tint);border-bottom:1px solid var(--form-line);font-size:14px;color:var(--ink-2)}
 .net .wrap{padding-top:8px;padding-bottom:8px}
 .net b{color:var(--ink)}
+.daily{border-bottom:1px solid var(--form-line);font-size:14px;color:var(--ink-2)}
+.daily .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.daily b{color:var(--ink)}.daily .ok{color:var(--good)}
 @media (max-width:640px){.streak{order:1;padding:6px 0 7px 10px}.streak .tm{display:none}}
 @media (max-width:640px){header{position:static}header .wrap{height:auto;flex-wrap:wrap;padding-top:10px;gap:4px}nav{margin:0 -10px;width:calc(100% + 20px);padding-bottom:4px;flex-wrap:wrap;overflow:visible}nav button{padding:7px 9px;font-size:14.5px}
   /* Hesap ve Çıkış logonun yanına çıkar, dört ana bölüm alt satırda tek sıra kalır. */
@@ -372,7 +375,7 @@ tr:last-child td{border-bottom:0}
 .size:hover{border-color:var(--ink-3)}
 .size:has(input:checked){border-color:var(--lead);background:var(--form-soft)}
 .size:has(input:focus-visible){outline:2px solid var(--form);outline-offset:2px}
-.size input{position:absolute;opacity:0;pointer-events:none}
+.size input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .size b{font:700 17px/1.2 var(--display)}.size span{font-size:14px;color:var(--ink-2)}
 @media (max-width:480px){.sizes{grid-template-columns:1fr}}
 .navgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:14px;margin:0 0 18px}
@@ -473,8 +476,10 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   </div>
 </header>
 <div class="net" id="net" role="status" hidden><div class="wrap"></div></div>
+<div class="daily" id="daily" hidden><div class="wrap"></div></div>
 
 <main id="main" tabindex="-1">
+  <noscript><div class="wrap"><h1>MFdil: ücretsiz YDS hazırlığı</h1><p>Zayıf konunu bulan testler, çeldirici analizi, denemeler ve aralıklı kelime tekrarı. Uygulamanın çalışması için tarayıcında JavaScript açık olmalı.</p></div></noscript>
   <!-- giriş: tez = gerçek bir soru -->
   <section id="v-auth" class="wrap" hidden>
     <div class="landing">
@@ -482,7 +487,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         <p class="label">Ücretsiz YDS hazırlığı</p>
         <h1>Neyi, neden çalışacağını sana söyleyen YDS hazırlığı</h1>
         <p class="lede">Her test tek bir konuya odaklanır. Yanlış yaptığında hangi çeldiriciye düştüğünü gösterir; aynı hatayı tekrarlarsan seni önkoşul konuya geri götürür. Kelimeleri de unutmak üzereyken tekrar ettirir.</p>
-        <ul class="facts"><li>190+ özgün soru, seviyene göre büyür</li><li>Sınavın 10 bölümü, 22 konu</li><li>549 çekirdek kelime, bağlaç atölyesi</li><li>Mini, midi ve tam deneme, konu seçerek</li></ul>
+        <ul class="facts"><li>2.800+ soru, seviyene göre seçilir</li><li>Sınavın 10 bölümü, 22 konu</li><li>549 çekirdek kelime, bağlaç atölyesi</li><li>Mini, midi ve tam deneme, konu seçerek</li></ul>
 
         <div class="sheet demo marks" id="demo" aria-labelledby="demo-label">
           <div class="qhead"><span class="qno">1</span><div class="qmeta"><span class="label" id="demo-label">Kayıt olmadan dene</span><span class="small muted">Kelime · bağlama uygun sözcük</span></div></div>
@@ -514,7 +519,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           <input id="password" type="password" autocomplete="current-password" minlength="8" required></div>
           <div class="err" id="auth-err" role="alert"></div>
           <div class="actions" style="margin-top:6px"><button class="btn" id="auth-btn">Giriş yap</button><button type="button" class="link small" id="auth-alt" hidden></button></div>
-          <p class="note" id="auth-note">Hesaplar şu an davetle açılıyor. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.</p>
+          <p class="note" id="auth-note">Hesaplar şu an davetle açılıyor; <a href="/contact">davet istemek için yaz</a>. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.</p>
         </form>
       </div>
     </div>
@@ -609,7 +614,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 <footer>
   <div class="wrap">
     <a href="/">← mfcodes.org</a>
-    <span>Sorular bu proje için yazıldı; ÖSYM sorusu ya da telifli metin kullanılmaz. Verin yapay zekâya gönderilmez. Kelime listesinin bir kısmı <a href="https://www.newgeneralservicelist.com/" rel="noopener">NGSL ve NAWL</a> (CC BY-SA 4.0), örnek cümlelerin bir kısmı <a href="https://tatoeba.org" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) kaynaklıdır.</span>
+    <span>Sorular bu proje için yazıldı; ÖSYM sorusu ya da telifli metin kullanılmaz. Kişisel bilgin yapay zekâya gönderilmez; öğretmene sorarsan yalnız soru ve seçtiğin şık gider. Kelime listesinin bir kısmı <a href="https://www.newgeneralservicelist.com/" rel="noopener">NGSL ve NAWL</a> (CC BY-SA 4.0), örnek cümlelerin bir kısmı <a href="https://tatoeba.org" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) kaynaklıdır.</span>
   </div>
 </footer>
 
@@ -636,16 +641,21 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   let measureTimer = null;
   const alive = (seq) => seq === viewSeq;
 
-  async function request(method, path, body, timeout) {
+  // Yanıt gelmezse ekran sonsuza kadar beklemesin. Yapay zekâ yazan ya da büyük veri dönen istekler uzun sürebilir.
+  const SLOW_PATHS = /^\/api\/(why|exam|offline|words|library\/word)/;
+  async function request(method, path, body, timeout = SLOW_PATHS.test(path) ? 60000 : 20000) {
     let res;
     try {
       res = await fetch(API + path, {
         method,
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
         body: body ? JSON.stringify(body) : undefined,
-        signal: timeout ? AbortSignal.timeout(timeout) : undefined,
+        signal: AbortSignal.timeout(timeout),
       });
-    } catch { throw Object.assign(new Error('Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'), { offline: true }); }
+    } catch (err) {
+      const slow = err?.name === 'TimeoutError';
+      throw Object.assign(new Error(slow ? 'Sunucu zamanında yanıt vermedi. Tekrar dene.' : 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'), { offline: true });
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && token) { setToken(null); show('auth'); }
     if (!res.ok) throw Object.assign(new Error(data.error || 'İstek başarısız oldu, tekrar dene.'), { status: res.status });
@@ -743,7 +753,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     if (off.pack && off.count) await off.sending;
     const next = off.pack && name === '/api/next' && !path.includes('peek=');
     let data;
-    try { data = await request(method, next ? path + '&keys=1' : path, body, can ? (/word/.test(name) ? 30000 : 10000) : 0); }
+    try { data = await request(method, next ? path + '&keys=1' : path, body, can ? (/word/.test(name) ? 30000 : 10000) : undefined); }
     catch (err) {
       if (!err.offline || !can) throw err;
       off.down = Date.now() + 2e4;
@@ -757,7 +767,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   // Çevrimiçi yapılanlar da pakete işlenir ki bağlantı kesilince kaldığı yerden sürsün.
   async function keepLocal(method, name, path, body, data, queued) {
     if (data.full) { for (const it of data.full) off.local.items[it.id] = it; delete data.full; }
-    else if (name === '/api/words' && method === 'GET') Object.assign(off.local, { words: data, added: [], groups: {}, hard: {} });
+    else if (name === '/api/words' && method === 'GET') Object.assign(off.local, { words: data, added: [], groups: {}, sched: {}, hard: {} });
     else if (queued) return void (await serveLocal(method, path, body, false));
     else return;
     off.rev++;
@@ -857,18 +867,42 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 
   const RECENT = 10; // worker diagnosis.js RECENT ile aynı
   const VIEWS = ['auth', 'recovery', 'onboard', 'dash', 'study', 'measure', 'library', 'mistakes', 'vocab', 'account', 'connect', 'strategy'];
+  // Adres çubuğu bölümü taşır: geri tuşu bölümler arasında gezer, yenileyince aynı bölüm açılır. Test ve deneme gibi
+  // yarım kalabilen ekranlar yalnız geçmişte yer tutar; ileri tuşuyla dönülünce panel açılır.
+  const HASH = { dash: 'bugun', library: 'okuma', mistakes: 'hatalar', strategy: 'strateji', vocab: 'kelime', account: 'hesap', connect: 'baglac', measure: 'deneme', study: 'test' };
+  let fromHistory = false;
+  function trackView(view) {
+    const h = HASH[view] && '#' + HASH[view];
+    if (!h || h === location.hash) return;
+    const known = Object.values(HASH).includes(location.hash.slice(1));
+    history[known && !fromHistory ? 'pushState' : 'replaceState'](null, '', h);
+  }
+  function openHash() {
+    const view = Object.keys(HASH).find((k) => '#' + HASH[k] === location.hash);
+    if (!view) return false;
+    fromHistory = true;
+    // Eşzamanlı çizilen ekran adresi değiştirmez; sonraki gezinmeler geçmişe eklenir.
+    try { (view === 'study' ? GO.dash : GO[view])(); } finally { fromHistory = false; }
+    return true;
+  }
+  addEventListener('popstate', () => { if (token && me && me.profile?.target_score != null) openHash(); });
+
   function show(view) {
     viewSeq++;
+    trackView(view);
     clearInterval(measureTimer);
     for (const v of VIEWS) $('#v-' + v).hidden = v !== view;
     $('#nav').hidden = ['auth', 'recovery'].includes(view);
     if ($('#nav').hidden) $('#streak').hidden = true; else refreshStreak();
     $$('[data-go]').forEach((b) => (b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     keyHandler = null; wordHint = null; closeGloss();
+    $('#daily').hidden = true;
     window.scrollTo(0, 0);
   }
   document.addEventListener('keydown', (e) => {
     if (!keyHandler || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    // Odaktaki düğme kendi işini yapsın: Boşluk/Enter "Bilemedim" üstündeyken "Bildim" sayılmasın.
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a, summary, [role=button]')) return;
     keyHandler(e);
   });
   const errBox = (box, msg, retry) => {
@@ -892,6 +926,13 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     $$('.strike', root).forEach((b) => (b.onclick = () => toggle(b.dataset.strike)));
     paint();
     return toggle;
+  }
+  // Emin değilim: doğru bilinse de soru tekrar sırasına girer. Cevaptan önce açılıp kapanır.
+  const UNSURE_BTN = '<button class="btn ghost flagbtn unsure" type="button" data-unsure aria-pressed="false" title="Doğru bilsen de soru tekrar sırasına girer">Emin değilim <kbd>Q</kbd></button>';
+  function wireUnsure(root) {
+    const b = $('[data-unsure]', root);
+    b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    return { on: () => b.getAttribute('aria-pressed') === 'true', toggle: () => b.click(), show: (v) => { b.parentElement.hidden = !v; } };
   }
   const unstrike = (root) => $$('.optrow', root).forEach((r) => { r.classList.remove('struck'); $('.strike', r)?.remove(); });
 
@@ -932,7 +973,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       ${r.words?.length ? `<div class="words">${r.words.map((w) => `<button class="word" data-lemma="${esc(w.lemma)}"><b>${esc(w.lemma)}</b> · ${esc(w.sense)} <span>+ kelimelerime ekle</span></button>`).join('')}</div>` : ''}
       ${ai ? '<p class="note">Bilmediğin başka bir kelime varsa metinde üstüne çift tıkla (telefonda basılı tut), kelimelerine eklenir.</p>' : ''}
       ${flag ? `<div style="margin-top:12px"><button class="link small" data-flag>Bu soruda hata mı var?</button>
-        <div data-flagbox hidden><textarea rows="2" aria-label="Sorunu yaz" placeholder="Sorun ne? Ör. iki şık da doğru olabilir"></textarea><div class="actions" style="margin-top:8px"><button class="btn ghost" data-send>Bildir</button></div></div></div>` : ''}
+        <div data-flagbox hidden><textarea rows="2" aria-label="Sorunu yaz" placeholder="Sorun ne? Ör. iki şık da doğru olabilir"></textarea><p class="err" role="alert" data-flagerr style="margin:6px 0 0"></p><div class="actions" style="margin-top:8px"><button class="btn ghost" data-send>Bildir</button></div></div></div>` : ''}
     </div>`;
   }
 
@@ -970,7 +1011,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     $('[data-send]', root).onclick = async () => {
       const t = $('textarea', root);
       try { await api('POST', '/api/flag', { itemId, reason: t.value }); $('[data-flagbox]', root).innerHTML = '<p class="small muted">Bildirildi. Soruyu inceleyeceğiz.</p>'; }
-      catch (err) { t.placeholder = err.message; }
+      catch (err) { $('[data-flagerr]', root).textContent = err.message; }
     };
   }
 
@@ -1176,7 +1217,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       { key: 'B', text: 'scarce', why: '"kıt": yan etkiyle ilgisi yok; "for older patients" ile anlam kurmaz.', trapLabel: 'Bağlama uymuyor' },
       { key: 'C', text: 'obedient', why: '"itaatkâr": canlılar için kullanılır.', trapLabel: 'Bağlama uymuyor' },
       { key: 'D', text: 'suitable' },
-      { key: 'E', text: 'fragile', why: '"kırılgan": yaşlı hastalar kırılgan olabilir ama cümle ilacı niteliyor.', trapLabel: 'Metinde geçiyor ama soruyu cevaplamıyor' },
+      { key: 'E', text: 'fragile', why: '"kırılgan": yaşlı hastalar kırılgan olabilir ama cümle ilacı niteliyor.', trapLabel: 'Bağlama uymuyor' },
     ],
   };
   function renderDemo() {
@@ -1198,7 +1239,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   let authMode = 'login';
   let emailReset = false; // sunucu e-posta gönderebiliyorsa /api/config açar
   let resetToken = null;
-  const NOTE = 'Hesaplar şu an davetle açılıyor. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.';
+  const NOTE = 'Hesaplar şu an davetle açılıyor; <a href="/contact">davet istemek için yaz</a>. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.';
   const AUTH_TEXT = {
     login: { btn: 'Giriş yap', pw: 'Şifre', ac: 'current-password', note: NOTE },
     reset: { btn: 'Şifreyi değiştir ve gir', pw: 'Yeni şifre (en az 8 karakter)', ac: 'new-password', alt: 'Kodum yok, e-postama bağlantı gönder',
@@ -1219,7 +1260,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const alt = $('#auth-alt');
     alt.hidden = !(t.alt && emailReset);
     alt.textContent = t.alt ?? '';
-    $('#auth-note').textContent = mode === 'reset' && !emailReset ? t.note + ' Kodun yoksa hesabını açan kişiye yaz.' : t.note;
+    $('#auth-note').innerHTML = mode === 'reset' && !emailReset ? t.note + ' Kodun yoksa hesabını açan kişiye yaz.' : t.note; // sabit metinler
     $('#auth-err').textContent = '';
     $('#auth-err').style.color = '';
   }
@@ -1312,16 +1353,20 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   async function renderDash() {
     show('dash');
     let m, rep;
+    const seq0 = viewSeq;
     try { [m, rep] = await Promise.all([api('GET', '/api/me'), api('GET', '/api/report')]); }
-    catch (err) { return errBox($('#d-today'), err.message, renderDash); }
+    catch (err) { return alive(seq0) && errBox($('#d-today'), err.message, renderDash); }
     me = m;
     updateDueBadge(me.dueWords);
+    if (!alive(seq0)) return;
     const p = me.profile;
     const days = p.exam_date ? Math.ceil((new Date(p.exam_date) - new Date()) / 864e5) : null;
     const size = p.session_pref === 'long' ? 10 : 5;
     const perSession = p.session_pref === 'long' ? 30 : 15;
     const sessions = Math.max(1, Math.round(p.weekly_minutes / perSession));
     const fresh = rep.answered === 0;
+    const day = dailyState();
+    const canDaily = !fresh && !day.finished;
     const canPlace = me.placed === false && !me.realScores.length && rep.answered < 10 && !isDown();
 
     $('#d-today').innerHTML = `
@@ -1332,15 +1377,18 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         : `Son cevaplarına bakarak seçtik.`}</p>
       <p class="coach" id="d-next" style="margin:12px 0 4px" hidden></p>
       <p class="small faint" style="margin:0">Haftada ${p.weekly_minutes} dk ayırdın: yaklaşık ${sessions} oturum × ${perSession} dk.</p>
+      ${canDaily ? '<p class="small muted" style="margin:10px 0 0"><b>Günün 10 dakikası:</b> hata tekrarı, kelime ve 5 soruluk test art arda gelir.</p>' : day.finished ? '<p class="small" style="margin:10px 0 0;color:var(--good)">✓ Bugünün 10 dakikası tamam</p>' : ''}
       ${fresh ? '' : habitLine(rep.habit)}${(setStreak(rep.habit), '')}
       <div class="actions">
         ${canPlace ? '<button class="btn" id="start-place">Seviyeni bul · 12 soru</button>' : ''}
-        <button class="btn ${canPlace ? 'ghost' : ''}" id="start">${fresh ? 'İlk teste başla' : 'Teste başla'}</button>
+        ${canDaily ? `<button class="btn ${canPlace ? 'ghost' : ''}" id="start-daily">${Object.keys(day.steps).length ? 'Günün 10 dakikasına devam et' : 'Günün 10 dakikası'}</button>` : ''}
+        <button class="btn ${canPlace || canDaily ? 'ghost' : ''}" id="start">${fresh ? 'İlk teste başla' : 'Teste başla'}</button>
         ${rep.review.due ? `<button class="btn ghost" id="start-review">${rep.review.due} soru tekrar</button>` : ''}
         ${me.dueGroups ? `<button class="btn ghost" id="start-vocab">${me.dueGroups} grup kelime tekrarı</button>` : ''}
       </div>`;
     $('#start').onclick = () => startStudy();
     if (canPlace) $('#start-place').onclick = renderPlacement;
+    if (canDaily) $('#start-daily').onclick = startDaily;
     if ($('#start-review')) $('#start-review').onclick = startReview;
     if ($('#start-vocab')) $('#start-vocab').onclick = renderWords;
     const seq = viewSeq;
@@ -1537,7 +1585,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 
   async function renderAccount() {
     show('account');
-    try { me = await api('GET', '/api/me'); } catch (err) { return errBox($('#d-account'), err.message, renderAccount); }
+    const seq = viewSeq;
+    try { me = await api('GET', '/api/me'); } catch (err) { return alive(seq) && errBox($('#d-account'), err.message, renderAccount); }
+    if (!alive(seq)) return;
     renderRealScores();
     renderPhone();
     $('#d-account').innerHTML = `<span class="label">Hesap</span><p style="margin:0 0 6px;word-break:break-all">${esc(me.email)}</p>
@@ -1566,7 +1616,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; if (!$('#v-account').hidden) renderPhone(); });
   if ('serviceWorker' in navigator && location.pathname.endsWith('/')) navigator.serviceWorker.register('sw.js').catch(() => {});
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad kendini Mac olarak tanıtır
   const keyBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
   async function renderPhone() {
@@ -1640,6 +1690,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   // opts.size: kısa test (üst üste yanlıştan sonraki pekiştirme); opts.lesson: pekiştirme testi, kısa ders yeniden açılmaz
   async function startStudy(opts = {}) {
     show('study');
+    if (opts.daily) paintDaily('test');
     const box = $('#v-study');
     box.innerHTML = '<div class="skeleton" style="height:48px;margin-bottom:16px"></div><div class="skeleton" style="height:300px"></div>';
     let data;
@@ -1648,6 +1699,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     try { data = await api('GET', '/api/next' + qs); }
     catch (err) { return alive(seq) && errBox(box, err.message, () => startStudy(opts)); }
     if (!alive(seq)) return;
+    if (data.exhausted && opts.daily) { dailyDone('test', null); return renderDailyEnd(); }
     if (data.exhausted && data.offline) {
       box.innerHTML = `<div class="sheet field"><span class="label">Çevrimdışı</span><h2>İndirdiğin sorulardan burada çözmediğin kalmadı</h2><p class="muted">İnternete bağlanınca yenileri kendiliğinden iner. Bu arada yanlışlarını ya da kelimelerini tekrar edebilirsin.</p><div class="actions"><button class="btn" id="b-mk">Hata defteri</button><button class="btn ghost" id="b-dash">Bugün ekranına dön</button></div></div>`;
       $('#b-mk').onclick = renderMistakes; $('#b-dash').onclick = renderDash;
@@ -1670,6 +1722,72 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     }
     if (data.step.phase === 'brief') return renderBrief(data, opts);
     runTest({ ...data, opts });
+  }
+
+  // ---------- günün 10 dakikası ----------
+  // Hata tekrarı → kelime → 5 soruluk test, art arda. Biten adım o gün için saklanır; yarıda bırakılırsa kalan adımdan sürer.
+  const DAILY = [['review', 'Hata tekrarı'], ['words', 'Kelime'], ['test', 'Kısa test']];
+  const DAILY_MAX = { review: 5, words: 10, group: 15 };
+  const dailyKey = () => `yds-daily:${me?.email ?? ''}`;
+  const trDay = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); // worker core/vocab.js dayOf ile aynı
+  function dailyState() {
+    try { const x = JSON.parse(store.get(dailyKey())); if (x.day === trDay()) return x; } catch {}
+    return { day: trDay(), steps: {}, finished: false };
+  }
+  // Adım bitince sonucu yazar (null: o adımda bugün iş yoktu) ve sıradakine geçer.
+  function dailyDone(id, result) {
+    const st = dailyState();
+    st.steps[id] = result;
+    st.finished = DAILY.every(([k]) => k in st.steps);
+    store.set(dailyKey(), JSON.stringify(st));
+  }
+  function paintDaily(now) {
+    const { steps } = dailyState();
+    $('#daily').hidden = false;
+    $('#daily .wrap').innerHTML = `<span>Günün 10 dakikası</span>${DAILY.map(([k, label], i) => (k in steps ? `<span class="ok">✓ ${label}</span>` : k === now ? `<b aria-current="step">${i + 1}. ${label}</b>` : `<span>${i + 1}. ${label}</span>`)).join('')}`;
+  }
+  async function startDaily() {
+    show('study');
+    const box = $('#v-study');
+    const seq = viewSeq;
+    const id = DAILY.map(([k]) => k).find((k) => !(k in dailyState().steps));
+    if (!id) return renderDailyEnd();
+    if (id === 'test') return startStudy({ size: 5, daily: true });
+    box.innerHTML = '<div class="skeleton" style="height:300px"></div>';
+    let d;
+    try { d = await api('GET', id === 'review' ? '/api/mistakes?due=1&fresh=1' : '/api/words'); } catch (err) { return alive(seq) && errBox(box, err.message, startDaily); }
+    if (!alive(seq)) return;
+    const done = (result) => { dailyDone(id, result); startDaily(); };
+    if (id === 'review') {
+      if (!d.items.length) return done(null);
+      show('mistakes'); paintDaily(id);
+      return runRetry(d.items.slice(0, DAILY_MAX.review), done);
+    }
+    // Vadesi gelmiş kelimesi az olan grup, bekleyen kelimeleriyle çalışılır (planı ilerlesin). Yoksa zorlanılanlar ve büyük gruplardan
+    // en çok 10 kelime; bu, grupların planını değiştirmez.
+    const of = (g) => { const all = d.words.filter((w) => w.groupId === g.id), now = all.filter((w) => w.isDue); return now.length ? now : all; }; // yalnız vakti gelenler
+    const due = d.groups.filter((g) => g.isDue && of(g).length);
+    const small = due.find((g) => of(g).length <= DAILY_MAX.group);
+    const some = [...new Set([...d.words.filter((w) => w.hard > 0), ...due.flatMap(of)])].slice(0, DAILY_MAX.words);
+    if (!small && !some.length) return done(null);
+    small ? studyGroup(small, of(small), d.today, 'card', d.words, done) : studyGroup({ id: null, name: 'Günün kelimeleri', reps: 1 }, some, d.today, 'card', d.words, done);
+    paintDaily(id);
+  }
+  function renderDailyEnd() {
+    show('study'); paintDaily();
+    const { steps } = dailyState();
+    const text = {
+      review: (x) => `<b class="num">${x.ok}/${x.n}</b> eski yanlışını doğru çözdün`,
+      words: (x) => `<b class="num">${x.n}</b> kelime tekrar ettin${x.failed ? `, ${x.failed} tanesinde zorlandın` : ''}`,
+      test: (x) => `Testte <b class="num">${x.ok}/${x.n}</b> doğru`,
+    };
+    const none = { review: 'Tekrar vakti gelen yanlışın yoktu', words: 'Bugün bekleyen kelimen yoktu', test: 'Çözülecek yeni soru kalmamıştı' };
+    $('#v-study').innerHTML = `<div class="sheet field"><span class="label">Günün 10 dakikası</span><h2>Bugünlük tamam</h2>
+      <ul class="list">${DAILY.map(([k]) => `<li>${steps[k] ? text[k](steps[k]) : `<span class="muted">${none[k]}</span>`}</li>`).join('')}</ul>
+      <div class="actions"><button class="btn" id="dl-dash">Bugün ekranına dön</button><button class="btn ghost" id="dl-more">Bir test daha çöz</button></div></div>`;
+    $('#dl-dash').onclick = renderDash; $('#dl-more').onclick = () => startStudy();
+    $('#dl-dash').focus({ preventScroll: true });
+    refreshStreak(true);
   }
 
   // Yerleştirme testi: her cevap bir sonraki sorunun zorluğunu belirler; doğru/yanlış test bitene kadar söylenmez.
@@ -1721,8 +1839,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         <div class="actions"><button class="btn" id="b-go">Anladım, teste geç</button><button class="btn ghost" id="b-skip">Bunu biliyorum, atla</button><span class="small faint">Anlatımı testin başından yeniden açabilirsin.</span></div>
       </article>`;
     const go = async (e) => {
-      e.currentTarget.disabled = true;
-      try { await api('POST', '/api/brief-seen', { skill: step.skill }); startStudy(opts); } catch (err) { toast(err.message); e.currentTarget.disabled = false; }
+      const b = e.currentTarget;
+      b.disabled = true;
+      try { await api('POST', '/api/brief-seen', { skill: step.skill }); startStudy(opts); } catch (err) { toast(err.message); b.disabled = false; }
     };
     $('#b-go').onclick = go;
     $('#b-skip').onclick = go;
@@ -1749,7 +1868,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         ${passageHtml(it)}
         <p class="stem">${gaps(esc(it.stem))}</p>
         <div class="opts" role="group" aria-label="Şıklar">${optsHtml(it.options, 'button', { strike: true })}</div>
+        <div class="actions">${UNSURE_BTN}</div>
         <div id="fb" aria-live="polite"></div>`;
+      const unsure = wireUnsure(box);
       wireSentences(box, it, () => { hinted = true; });
       wordHint = (id) => { if (id === it.id && !answered) hinted = true; };
       const strike = wireStrike(box);
@@ -1784,17 +1905,19 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         const ms = Math.round(performance.now() - t0);
         $$('.opt', box).forEach((x) => (x.disabled = true));
         b.classList.add('picked');
+        unsure.show(false);
         let r;
-        try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen: b.dataset.k, ms, hinted }); }
-        catch (err) { if (!alive(seq)) return; $('#fb').innerHTML = `<p class="err">${esc(err.message)}</p>`; $$('.opt', box).forEach((x) => (x.disabled = false)); b.classList.remove('picked'); answered = false; return; }
+        try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen: b.dataset.k, ms, hinted, ...(unsure.on() && { unsure: true }) }); }
+        catch (err) { if (!alive(seq)) return; unsure.show(true); $('#fb').innerHTML = `<p class="err">${esc(err.message)}</p>`; $$('.opt', box).forEach((x) => (x.disabled = false)); b.classList.remove('picked'); answered = false; return; }
         if (!alive(seq)) return;
         r.chosen = b.dataset.k;
-        state.results.push({ it, r, inTime: ms <= it.targetSec * 1000 });
+        state.results.push({ it, r, unsure: unsure.on(), inTime: ms <= it.targetSec * 1000 });
         const last = state.i + 1 >= items.length;
         // Aynı konuda üst üste 3 yanlış: konu anlatımı kendiliğinden açılır, 5 soruluk pekiştirme önerilir (testte bir kez).
         state.run = r.correct || state.runSkill !== it.skill ? (r.correct ? 0 : 1) : state.run + 1;
         state.runSkill = it.skill;
-        const lesson = !opts.lesson && !state.lessoned && state.run >= LESSON_RUN;
+        // Açıklamalar sona bırakıldıysa ders açılmaz: son üç cevabın yanlış olduğunu söylemiş olurdu.
+        const lesson = !explainAtEnd && !opts.lesson && !opts.daily && !state.lessoned && state.run >= LESSON_RUN;
         if (lesson) state.lessoned = true;
         const nextBtn = `${lesson ? '<div id="lesson"></div>' : ''}<div class="actions"><button class="btn" id="nx">${last ? 'Testi bitir' : 'Sonraki soru'}</button><button class="btn ghost flagbtn" id="mk"></button></div>`;
         if (explainAtEnd) $('#fb').innerHTML = nextBtn;
@@ -1818,6 +1941,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       $$('.opt', box).forEach((b) => (b.onclick = () => pick(b)));
       keyHandler = (e) => {
         const k = e.key.toUpperCase();
+        if (k === 'Q' && !answered) { e.preventDefault(); return unsure.toggle(); }
         if (!KEYS.includes(k)) return;
         e.preventDefault();
         e.shiftKey ? strike(k) : pick($(`.opt[data-k="${k}"]`, box));
@@ -1826,18 +1950,20 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 
     const renderSummary = () => {
       const ok = state.results.filter((x) => x.r.correct).length;
+      if (opts.daily) dailyDone('test', { ok, n: state.results.length });
+      const go = () => (opts.daily ? renderDailyEnd() : startStudy(opts));
       box.innerHTML = `
         <div class="sheet result-hero">
           <div><span class="label">Test bitti · ${esc(step.skillLabel)}</span><div class="big" style="margin-top:8px">${ok}<span class="faint" style="font-size:.5em">/${state.results.length}</span></div></div>
-          <p class="muted" style="flex:1;min-width:220px;margin:0">${ok === state.results.length ? 'Hepsi doğru. Sıradaki konuyu bu sonuca bakarak seçeceğiz.' : 'Yanlışların gerekçeleriyle hata defterine düştü; yarın tekrar sırana girer.'}${opts.timed ? ` ${state.results.filter((x) => x.inTime).length}/${state.results.length} soruyu hedef sürede cevapladın.` : ''}</p>
+          <p class="muted" style="flex:1;min-width:220px;margin:0">${ok === state.results.length ? `Hepsi doğru. ${state.results.some((x) => x.unsure) ? 'Emin olmadıkların yarın tekrar sorulacak. ' : ''}Sıradaki konuyu bu sonuca bakarak seçeceğiz.` : 'Yanlışların gerekçeleriyle hata defterine düştü; yarın tekrar sırana girer.'}${opts.timed ? ` ${state.results.filter((x) => x.inTime).length}/${state.results.length} soruyu hedef sürede cevapladın.` : ''}</p>
         </div>
-        <div class="actions" style="margin-bottom:22px"><button class="btn" id="sum-next">${opts.trap ? 'Bu tuzakla devam et' : opts.skill ? 'Bu konuyla devam et' : opts.timed ? 'Bir süreli test daha' : 'Sonraki teste geç'}</button><button class="btn ghost" id="s-dash">Bugün ekranına dön</button></div>
+        <div class="actions" style="margin-bottom:22px"><button class="btn" id="sum-next">${opts.daily ? 'Günü bitir' : opts.trap ? 'Bu tuzakla devam et' : opts.skill ? 'Bu konuyla devam et' : opts.timed ? 'Bir süreli test daha' : 'Sonraki teste geç'}</button><button class="btn ghost" id="s-dash">Bugün ekranına dön</button></div>
         ${explainAtEnd ? state.results.map((x, i) => `<div class="sheet field" style="margin-bottom:14px" data-i="${i}"><span class="label">Soru ${i + 1}</span>${passageHtml(x.it)}<p class="stem">${gaps(esc(x.it.stem))}</p><div class="opts">${optsHtml(x.r.options, 'div')}</div>${feedbackHtml(x.r)}${evidenceHtml(x.it, x.r)}</div>`).join('') : ''}`;
       if (explainAtEnd) state.results.forEach((x, i) => { const c = $(`[data-i="${i}"]`, box); paintOptions(c, x.r, x.r.chosen); wireFeedback(c, x.it.id); wireSentences(c, x.it); wireEvidence(c, x.r); });
-      $('#sum-next').onclick = () => startStudy(opts);
+      $('#sum-next').onclick = go;
       $('#s-dash').onclick = renderDash;
       $('#sum-next').focus({ preventScroll: true });
-      keyHandler = (e) => { if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); startStudy(opts); } };
+      keyHandler = (e) => { if (e.key === 'Enter' && document.activeElement === document.body) { e.preventDefault(); go(); } };
     };
 
     renderQuestion();
@@ -1847,7 +1973,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   // Taslak hesaba ve forma özel; çıkışta ve silmede temizlenir.
   const mkey = (form) => `yds-measure-${form}:${me?.email ?? ''}`;
   function clearLocal() {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith("yds-measure-")) localStorage.removeItem(k); } catch {}
+    try { for (const k of Object.keys(localStorage)) if (/^yds-(measure-|daily:)/.test(k)) localStorage.removeItem(k); } catch {}
     if (window.caches) caches.delete('mfdil-lib').catch(() => {}); // çevrimdışı okuma önbelleği (sw.js)
     const user = offUser();
     if (user) idb.queue().then((l) => l.filter((x) => x.user === user).forEach((x) => idb.drop(x.k))).catch(() => {});
@@ -1859,8 +1985,10 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const box = $('#v-measure');
     box.innerHTML = '<div class="wrap narrow"><div class="skeleton" style="height:260px"></div></div>';
     let d;
+    const seq = viewSeq;
     try { d = await api('GET', `/api/measure${form ? `?form=${encodeURIComponent(form)}` : ''}`); }
-    catch (err) { box.innerHTML = '<div class="wrap narrow"></div>'; return errBox($('.wrap', box), err.message, () => renderMeasure(form)); }
+    catch (err) { if (!alive(seq)) return; box.innerHTML = '<div class="wrap narrow"></div>'; return errBox($('.wrap', box), err.message, () => renderMeasure(form)); }
+    if (!alive(seq)) return;
     if (d.done) return renderMeasureResult(d.result, d.form);
     const ids = new Set(d.items.map((it) => it.id));
     const saved = (() => {
@@ -1875,7 +2003,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       <p class="lede">${d.parts.map((x) => `${esc(x.label)} ${x.n}`).join(', ')}. Gerçek sınav gibi: sorular arasında serbestçe gezebilir, emin olmadıklarını "sonra bak" diye işaretleyebilirsin. Doğru cevaplar ve açıklamalar en sonda.</p>
       <div class="sheet field">
         <span class="label">Kurallar</span>
-        <ul style="margin:0;padding-left:20px;color:var(--ink-2)"><li>Süre işler ama seni durdurmaz; hedef süreyi aşarsan saat kırmızıya döner. "Duraklat" ile süreyi durdurabilirsin.</li><li>Bu deneme bir kez çözülür; sonucu konu planını değiştirmez, ayrı raporlanır.</li><li>Sayfayı kapatırsan cevapların bu tarayıcıda saklanır, kaldığın yerden devam edersin.</li></ul>
+        <ul style="margin:0;padding-left:20px;color:var(--ink-2)"><li>Süre işler ama seni durdurmaz; hedef süreyi aşarsan saat kırmızıya döner. "Duraklat" ile süreyi durdurabilirsin.</li><li>Bu deneme bir kez çözülür; sonucu konu planını değiştirmez, ayrı raporlanır.</li><li>Sayfayı kapatırsan süre durur ve cevapların bu tarayıcıda saklanır; kaldığın yerden devam edersin.</li></ul>
         <div class="actions"><button class="btn" id="m-start">${saved ? 'Kaldığın yerden devam et' : 'Denemeyi başlat'}</button><button class="btn ghost" id="m-back">Şimdi değil</button></div>
       </div></div>`;
     $('#m-start').onclick = () => runMeasure(d, saved ?? { answers: {}, flags: [], start: Date.now(), i: 0 });
@@ -1912,6 +2040,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     let paused = d.exam ? d.paused : st.pausedAt != null;
     let left0 = d.leftMs, resumedAt = Date.now();
     st.pausedMs ??= 0;
+    // Ölçüm formunda sayfa kapalıyken ya da başka bölümdeyken geçen zaman sayılmaz (denemede süre sunucuda işler).
+    if (!d.exam && st.seenAt && st.pausedAt == null) st.pausedMs += Math.max(0, Date.now() - st.seenAt);
+    if (!d.exam) st.seenAt = Date.now();
     const elapsed = () => (st.pausedAt ?? Date.now()) - st.start - st.pausedMs;
     const tick = () => {
       const c = $('#m-clock');
@@ -1925,6 +2056,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         return;
       }
       const el = elapsed();
+      if (!paused) { st.seenAt = Date.now(); if (Math.floor(el / 1000) % 5 === 0) save(); }
       c.textContent = fmtMin(el);
       c.classList.toggle('over', el > limitMs);
     };
@@ -1961,7 +2093,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         catch (err) { return toast(err.message); }
       } else {
         if (on) st.pausedAt = Date.now();
-        else { st.pausedMs += Date.now() - st.pausedAt; delete st.pausedAt; }
+        else { st.pausedMs += Date.now() - st.pausedAt; delete st.pausedAt; st.seenAt = Date.now(); }
         paused = on;
         save();
       }
@@ -2122,8 +2254,10 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const box = $('#v-measure');
     box.innerHTML = '<div class="wrap narrow"><div class="skeleton" style="height:260px"></div></div>';
     let d;
+    const seq = viewSeq;
     try { d = await api('GET', '/api/exam'); }
-    catch (err) { box.innerHTML = '<div class="wrap narrow"></div>'; return errBox($('.wrap', box), err.message, renderExam); }
+    catch (err) { if (!alive(seq)) return; box.innerHTML = '<div class="wrap narrow"></div>'; return errBox($('.wrap', box), err.message, renderExam); }
+    if (!alive(seq)) return;
     if (d.active) { const f = examForm(d.active); return runMeasure(f, examState(f)); }
     const pref = store.get('yds-exam-size') || 'mini';
     box.innerHTML = `<div class="wrap narrow">
@@ -2157,13 +2291,16 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     $('#e-back').onclick = renderDash;
     $('#e-measure').onclick = () => renderMeasure();
     $('#e-start').onclick = async (e) => {
-      e.currentTarget.disabled = true;
+      const b = e.currentTarget;
+      b.disabled = true;
+      $('#e-err').textContent = '';
       const topic = $('#e-topic').value || null;
       try {
         const x = await api('POST', '/api/exam/start', { size: size(), topic });
+        if (!alive(seq)) return toast('Deneme başladı ve süre işliyor. Deneme bölümünden devam edebilirsin.');
         if (x.topic) toast(x.offTopic ? `${x.items.length - x.offTopic} soru ${TOPIC_TR[x.topic]} konusundan, ${x.offTopic} soru genel ya da başka konulardan` : `Bütün sorular ${TOPIC_TR[x.topic]} konusundan`);
         const f = examForm(x); runMeasure(f, examState(f));
-      } catch (err) { $('#e-err').textContent = err.message; e.currentTarget.disabled = false; }
+      } catch (err) { if (alive(seq)) { $('#e-err').textContent = err.message; b.disabled = false; } }
     };
   }
 
@@ -2171,8 +2308,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     show('measure');
     const box = $('#v-measure');
     box.innerHTML = '<div class="wrap narrow"><div class="skeleton" style="height:260px"></div></div>';
-    try { renderExamResult((await api('GET', `/api/exam?id=${encodeURIComponent(id)}`)).result); }
-    catch (err) { box.innerHTML = '<div class="wrap narrow"></div>'; errBox($('.wrap', box), err.message, () => openExamResult(id)); }
+    const seq = viewSeq;
+    try { const { result } = await api('GET', `/api/exam?id=${encodeURIComponent(id)}`); if (alive(seq)) renderExamResult(result); }
+    catch (err) { if (!alive(seq)) return; box.innerHTML = '<div class="wrap narrow"></div>'; errBox($('.wrap', box), err.message, () => openExamResult(id)); }
   }
 
   function renderExamResult(res) {
@@ -2194,7 +2332,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
           ${secs.map((s) => `<tr><td>${esc(s.label)}</td><td class="r">${s.correct} / ${s.n}</td>${timed ? `<td class="r${s.ms > s.targetMs ? ' over' : ''}">${fmtMin(s.ms)}</td><td class="r">${fmtMin(s.targetMs)}</td>` : ''}</tr>`).join('')}</tbody></table>
       </div>
       ${timed ? `<p class="note" style="margin:-4px 0 12px">${slow ? `En çok zamanı ${esc(slow.label)} aldı: hedefin ${fmtMin(slow.ms - slow.targetMs)} dakika üstünde. ` : res.blank ? '' : 'Tüm bölümleri hedef süre içinde çözdün. '}Süre, sorunun ekranda kaldığı süredir; gözden geçirme ekranı sayılmaz.</p>` : ''}
-      <p class="note" style="margin:0 0 22px">${exam ? `${exam.total < 80 ? `${exam.total} soruluk denemede doğru oranın 80 soruya çevrildi; bölüm başına az soru olduğu için puan kabaca yön gösterir. ` : 'Puan, sınavla aynı hesapla verilir (doğru × 1,25). '}${exam.offTopic ? `${exam.offTopic} soru seçilen konu dışından geldi. ` : ''}` : ''}${exam ? ' Sorular bu sitenin özgün sorularıdır; gerçek sınavın zorluğu dönemden döneme değişir, sonucu yön gösterici olarak oku.' : 'Bölüm başına 4-8 soru az bir örnek: bu sonuç yön gösterir, puan tahmini değildir. Konu planın pratik testlerinden gelir.'}</p>
+      <p class="note" style="margin:0 0 22px">${exam ? `${exam.total < 80 ? `${exam.total} soruluk denemede doğru oranın 80 soruya çevrildi; bölüm başına az soru olduğu için puan kabaca yön gösterir. ` : 'Puan, sınavla aynı hesapla verilir (doğru × 1,25). '}${exam.offTopic ? `${exam.offTopic} soru seçilen konu dışından geldi. ` : ''}` : ''}${exam ? ' İşaretlediğin cevaplar konu haritana ve sıradaki testlerin seçimine işlendi. Sorular bu sitenin sorularıdır; gerçek sınavın zorluğu dönemden döneme değişir, sonucu yön gösterici olarak oku.' : 'Bölüm başına 4-8 soru az bir örnek: bu sonuç yön gösterir, puan tahmini değildir. Konu planın pratik testlerinden gelir.'}</p>
       <div class="sheet field"><span class="label">Çözümler</span>
         ${res.review.map((it, i) => `<details class="rev" data-i="${i}">
           <summary><span class="bub ${it.correct ? 'good' : it.chosen ? 'bad' : ''}" style="--s:24px">${it.chosen ?? '–'}</span><span class="s">${i + 1}. ${esc(summaryText(it))}</span>${it.ms != null ? `<span class="small faint num" style="flex:none;margin-top:3px">${fmtMin(it.ms)}</span>` : ''}</summary>
@@ -2212,17 +2350,19 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const box = $('#v-mistakes');
     box.innerHTML = '<div class="skeleton" style="height:200px"></div>';
     let d;
-    try { d = await api('GET', '/api/mistakes'); } catch (err) { return errBox(box, err.message, renderMistakes); }
+    const seq = viewSeq;
+    try { d = await api('GET', '/api/mistakes'); } catch (err) { return alive(seq) && errBox(box, err.message, renderMistakes); }
+    if (!alive(seq)) return;
     const groups = {};
     for (const it of d.items) (groups[it.skillLabel] ??= []).push(it);
     const open = d.items.filter((it) => !it.fixed);
-    box.innerHTML = `<p class="label">Hata defteri · pratik testler ve tam deneme</p><h1 class="h-sm">${d.items.length ? `İlk denemede yanlış yaptığın ${d.total} soru` : 'Hata defterin boş'}</h1>
+    box.innerHTML = `<p class="label">Hata defteri · pratik testler ve tam deneme</p><h1 class="h-sm">${d.items.length ? `Yanlış yaptığın ya da emin olmadığın ${d.total} soru` : 'Hata defterin boş'}</h1>
       ${d.total > d.items.length ? `<p class="note" style="margin:0 0 10px">${d.items.length} tanesi gösteriliyor, düzeltmediklerin önce. Seviye ölçümü yanlışları ölçüm sonucunda.</p>` : ''}
-      <p class="lede">${d.items.length ? `Konulara göre gruplu. ${d.fixed ? `${d.fixed} tanesini sonradan doğru çözdün. ` : ''}Yanlış yaptığın soru 1, 3 ve 7 gün sonra şıkların yeri değişmiş olarak yeniden gelir; üçünde de doğru yaparsan tekrar sırasından çıkar.` : 'Bir testte yanlış yaptığın her soru gerekçesiyle buraya düşer. Sınavdan önceki hafta tekrar etmek için en verimli liste budur.'}</p>
+      <p class="lede">${d.items.length ? `Konulara göre gruplu. ${d.fixed ? `${d.fixed} tanesini sonradan doğru çözdün. ` : ''}Soru 1 ve 3 gün sonra şıkların yeri değişmiş olarak yeniden gelir; 7 gün sonraki son tekrarda aynı tuzağı taşıyan yeni bir soru sorulur ki ezberi değil konuyu ölçelim.` : 'Bir testte yanlış yaptığın her soru gerekçesiyle buraya düşer. Sınavdan önceki hafta tekrar etmek için en verimli liste budur.'}</p>
       ${d.due || open.length ? `<div class="actions" style="margin:0 0 20px">${d.due ? `<button class="btn" id="mk-due">Tekrar vakti gelen ${d.due} soruyu çöz</button>` : ''}${open.length ? `<button class="btn ${d.due ? 'ghost' : ''}" id="mk-retry">Cevapları gizle, ${open.length} soruyu şimdi çöz</button>` : ''}</div>` : d.items.length ? '<p class="note" style="margin:0 0 20px">Listedeki tüm soruları sonradan doğru çözdün.</p>' : ''}
       ${d.items.length ? Object.entries(groups).map(([label, list]) => `<div class="sheet field" style="margin-bottom:14px"><span class="label">${esc(label)} · ${list.length}</span>
-        ${list.map((it) => `<details class="rev" data-id="${esc(it.id)}"><summary><span class="bub bad" style="--s:24px">${esc(it.chosen)}</span><span class="sw"><span class="s">${esc(summaryText(it))}</span>${reviewMeta(it)}</span></summary>
-          <div class="body">${it.trapLabel ? `<span class="trap">${esc(it.trapLabel)}</span>` : ''}${passageHtml(it)}<p class="stem">${gaps(esc(it.stem))}</p><div class="opts">${optsHtml(it.options, 'div')}</div>${feedbackHtml({ ...it, correct: false })}<button class="link small" data-strat="${esc(it.skill)}">Bu soru tipinin stratejisi</button></div></details>`).join('')}
+        ${list.map((it) => `<details class="rev" data-id="${esc(it.id)}"><summary><span class="bub ${it.unsure ? 'good' : 'bad'}" style="--s:24px">${esc(it.chosen)}</span><span class="sw"><span class="s">${esc(summaryText(it))}</span>${reviewMeta(it)}</span></summary>
+          <div class="body">${it.trapLabel ? `<span class="trap">${esc(it.trapLabel)}</span>` : ''}${passageHtml(it)}<p class="stem">${gaps(esc(it.stem))}</p><div class="opts">${optsHtml(it.options, 'div')}</div>${feedbackHtml({ ...it, correct: !!it.unsure })}<button class="link small" data-strat="${esc(it.skill)}">Bu soru tipinin stratejisi</button></div></details>`).join('')}
       </div>`).join('') : '<div class="actions"><button class="btn" id="mk-start">Teste başla</button></div>'}
       ${d.marked.length ? `<div class="sheet field" style="margin-bottom:14px"><span class="label">Sonra bak dediklerin · ${d.marked.length}</span>
         ${d.marked.map((it) => `<details class="rev" data-mid="${esc(it.id)}"><summary><span class="bub ${!it.chosen ? '' : it.chosen === it.answer ? 'good' : 'bad'}" style="--s:24px">${esc(it.chosen ?? '–')}</span><span class="sw"><span class="s">${esc(summaryText(it))}</span><span class="meta">${esc(it.skillLabel)}</span></span></summary>
@@ -2233,8 +2373,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       const c = $(`[data-mid="${CSS.escape(it.id)}"]`, box);
       paintOptions(c, it, it.chosen); wireFeedback(c, it.id); wireSentences(c, it);
       $('[data-unmark]', c).onclick = async (e) => {
-        e.currentTarget.disabled = true;
-        try { await api('POST', '/api/mark', { itemId: it.id, on: false }); renderMistakes(); } catch (err) { toast(err.message); e.currentTarget.disabled = false; }
+        const b = e.currentTarget;
+        b.disabled = true;
+        try { await api('POST', '/api/mark', { itemId: it.id, on: false }); if (alive(seq)) renderMistakes(); } catch (err) { toast(err.message); b.disabled = false; }
       };
     }
     $$('[data-strat]', box).forEach((b) => (b.onclick = () => renderStrategy(b.dataset.strat)));
@@ -2247,6 +2388,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   function reviewMeta(it) {
     const parts = [];
     if (it.fromExam) parts.push('Denemeden');
+    if (it.unsure) parts.push('Emin değildin');
     if (it.review?.done) parts.push('<span class="ok">Kalıcı</span>');
     else if (it.fixed) parts.push('<span class="ok">Düzeldi</span>');
     if (it.review && !it.review.done) parts.push(it.review.isDue ? '<span class="due">Tekrar vakti</span>' : 'Tekrar ' + esc(fmtDate(it.review.due)));
@@ -2258,7 +2400,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const box = $('#v-mistakes');
     box.innerHTML = '<div class="skeleton" style="height:200px"></div>';
     let d;
-    try { d = await api('GET', '/api/mistakes?due=1'); } catch (err) { return errBox(box, err.message, startReview); }
+    const seq = viewSeq;
+    try { d = await api('GET', '/api/mistakes?due=1&fresh=1'); } catch (err) { return alive(seq) && errBox(box, err.message, startReview); }
+    if (!alive(seq)) return;
     d.items.length ? runRetry(d.items) : renderMistakes();
   }
 
@@ -2266,13 +2410,15 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   // (puana ve teşhise girmez); doğruysa soru "düzeldi" sayılır ve bir sonraki tekrar aralığına geçer.
   // Şıklar karışık gelir ki yer ezberi işe yaramasın; cevaptan sonra da yerlerinde kalır.
   // Anlam bütünlüğü sorusunda şıklar cümle numarası olduğu için karışmaz.
-  function runRetry(list) {
+  // done: günün 10 dakikasında sonuç ekranı yerine çağrılır.
+  function runRetry(list, done) {
     const box = $('#v-mistakes');
     let i = 0, ok = 0;
     const seq = viewSeq;
     const q = () => {
       if (i >= list.length) {
         keyHandler = null;
+        if (done) return done({ ok, n: list.length });
         box.innerHTML = `<div class="sheet result-hero"><div><span class="label">Tekrar bitti</span><div class="big" style="margin-top:8px">${ok}<span class="faint" style="font-size:.5em">/${list.length}</span></div></div>
           <p class="muted" style="flex:1;min-width:220px;margin:0">${ok === list.length ? 'Hepsini bu sefer doğru çözdün; her biri bir sonraki tekrar aralığına geçti.' : 'Doğru çözdüklerin bir sonraki tekrar aralığına geçti; yanlışlar yarın yeniden gelir.'}</p></div>
           <div class="actions"><button class="btn" id="rt-back">Hata defterine dön</button><button class="btn ghost" id="rt-dash">Bugün ekranına dön</button></div>`;
@@ -2283,13 +2429,16 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       const it = list[i];
       let answered = false;
       const fixedOrder = it.skill === 'irrelevant.sentence';
+      const t0 = performance.now();
+      let hinted = false;
       const order = fixedOrder ? it.options : shuffle([...it.options]);
       const shown = order.map((o, k) => ({ key: KEYS[k], text: o.text, orig: o.key }));
       box.innerHTML = `<p class="label">Hata defteri · tekrar ${i + 1} / ${list.length}</p>
-        <div class="qhead"><span class="qno">${i + 1}</span><div class="qmeta"><span class="label">${esc(it.skillLabel)}</span><span class="small faint">Daha önce yanlış yapmıştın${fixedOrder ? '' : ' · şıkların yeri değişti'} · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele</span></div></div>
+        <div class="qhead"><span class="qno">${i + 1}</span><div class="qmeta"><span class="label">${esc(it.skillLabel)}</span><span class="small faint">${it.reviewOf ? `Son tekrar: ${it.trapLabel ? `aynı tuzaktan (${esc(it.trapLabel)})` : 'aynı konudan'} yeni soru` : `${it.unsure ? 'Emin değildin' : 'Daha önce yanlış yapmıştın'}${fixedOrder ? '' : ' · şıkların yeri değişti'}`} · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele</span></div></div>
         ${passageHtml(it)}<p class="stem">${gaps(esc(it.stem))}</p>
         <div class="opts" role="group" aria-label="Şıklar">${optsHtml(shown, 'button', { strike: true })}</div><div id="rt-fb" aria-live="polite"></div>`;
-      wireSentences(box, it);
+      wireSentences(box, it, () => { hinted = true; });
+      wordHint = (id) => { if (id === it.id && !answered) hinted = true; };
       const strike = wireStrike(box);
       const op = newOp();
       const pick = async (b) => {
@@ -2297,8 +2446,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         answered = true;
         $$('.opt', box).forEach((x) => (x.disabled = true));
         const chosen = shown.find((o) => o.key === b.dataset.k).orig;
+        const ms = Math.round(performance.now() - t0);
         let r;
-        try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen }); }
+        try { r = await api('POST', '/api/answer', { op, itemId: it.id, chosen, ...(it.reviewOf && { reviewOf: it.reviewOf, hinted, ms }) }); }
         catch (err) { if (!alive(seq)) return; $('#rt-fb').innerHTML = `<p class="err">${esc(err.message)}</p>`; $$('.opt', box).forEach((x) => (x.disabled = false)); answered = false; return; }
         if (!alive(seq)) return;
         if (r.correct) ok++;
@@ -2335,7 +2485,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     show('strategy');
     const box = $('#v-strategy');
     box.innerHTML = '<div class="skeleton" style="height:240px"></div>';
-    try { strategyData ??= await api('GET', '/api/strategy'); } catch (err) { return errBox(box, err.message, () => renderStrategy(focus)); }
+    const seq = viewSeq;
+    try { strategyData ??= await api('GET', '/api/strategy'); } catch (err) { return alive(seq) && errBox(box, err.message, () => renderStrategy(focus)); }
+    if (!alive(seq)) return;
     const d = strategyData;
     const planned = Math.round(d.sections.reduce((s, x) => s + x.count * x.targetSec, 0) / 60);
     box.innerHTML = `<p class="label">Strateji</p><h1 class="h-sm">Sınav günü planı ve soru tipleri</h1>
@@ -2369,7 +2521,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     show('connect');
     const box = $('#v-connect');
     box.innerHTML = '<div class="skeleton" style="height:240px"></div>';
-    try { connectors ??= await api('GET', '/api/connectors'); } catch (err) { return errBox(box, err.message, renderConnect); }
+    const seq = viewSeq;
+    try { connectors ??= await api('GET', '/api/connectors'); } catch (err) { return alive(seq) && errBox(box, err.message, renderConnect); }
+    if (!alive(seq)) return;
     const c = connectors;
     box.innerHTML = `<p class="label">Bağlaç atölyesi</p><h1>Bağlaçlar ve geçiş ifadeleri</h1>
       <p class="lede">Bağlaç sorusunda iki şeye bakılır: iki parça arasındaki ilişki (zıtlık mı, sebep mi?) ve arkadan ne geldiği (tam cümle mi, isim mi?).</p>
@@ -2561,18 +2715,20 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     const due = d.groups.filter((g) => g.isDue);
     const hard = d.words.filter((w) => w.hard > 0);
     const rest = d.groups.filter((g) => !g.isDue).sort((x, y) => (x.due ?? '9').localeCompare(y.due ?? '9'));
-    updateDueBadge(due.reduce((n, g) => n + inGroup(g).length, 0));
+    updateDueBadge(due.reduce((n, g) => n + (g.dueCount ?? inGroup(g).length), 0));
     const names = new Set(d.groups.map((g) => g.name));
     let name = fmtDate(d.today);
     for (let k = 2; names.has(name); k++) name = `${fmtDate(d.today)} · ${k}`;
     const gapPref = store.get('yds-gaps') || 'standard';
 
+    // Bugün yalnız vakti gelen kelimeler çalışılır; vadesiz açılan grupta hepsi. Kelime planı olmayan eski yanıtta hepsi.
+    const toStudy = (g) => { const all = inGroup(g), now = all.filter((w) => w.isDue); return g.isDue && now.length ? now : all; };
     const groupRow = (g) => {
       const n = inGroup(g).length;
       const state = g.due == null ? '<span class="ok">Bütün tekrarlar bitti</span>' : g.isDue ? '<span class="due">Bugün tekrar</span>' : `Sonraki tekrar ${dayLabel(g.due, d.today)}`;
       const plan = g.every ? `${g.gaps.length ? `${gapDays(g.gaps).join(', ')}. gün, ` : ''}sonra her ${g.every} günde bir` : `aralık ${g.gaps.join(', ')} gün`;
       return `<div class="grp"><div><b>${esc(g.name)}</b> <span class="small muted">· ${n} kelime · ${g.every ? `${g.stage} tekrar yapıldı` : `${Math.min(g.stage, g.sessions)} / ${g.sessions} tekrar`}</span>
-          <div class="small faint">${state} · ${plan}</div></div>
+          <div class="small faint">${state}${g.isDue && g.dueCount < n ? ` (${g.dueCount} kelime)` : ''} · ${plan}</div></div>
         <div class="actions" style="margin:0"><button class="btn ${g.isDue ? '' : 'ghost'}" data-study="${g.id}" ${n ? '' : 'disabled'}>${g.isDue ? 'Çalış' : 'Aç'}</button><button class="btn ghost" data-ctx="${g.id}" ${n && d.words.length >= 2 ? '' : 'disabled'} title="Kelime, eklendiği cümlede boşluk olarak sorulur">Cümlede çalış</button><button class="link small" data-gdel="${g.id}">Sil</button></div></div>`;
     };
     const wordRow = (w) => `<li data-w="${esc(w.lemma)}"><input type="checkbox" aria-label="${esc(w.lemma)} seç" ${wordsSel.has(w.lemma) ? 'checked' : ''}>
@@ -2581,12 +2737,12 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
 
     box.innerHTML = `<p class="label">Kelimeler · topla, grupla, tekrar et</p>
       <h1 class="h-sm">${due.length ? `Bugün ${due.length} grup tekrar bekliyor` : d.words.length ? 'Bugün tekrar bekleyen grup yok' : 'Henüz kelime toplamadın'}</h1>
-      <p class="lede">Soruyu çözdükten sonra metinde bilmediğin kelimeye çift tıkla (telefonda basılı tut), buraya düşer. Biriktirdiklerini seçip grup yap. Grubu açınca kaç tur döneceğini sen yazarsın; her turda kartların sırası karışır. İstersen kart yerine <b>cümlede çalış</b>: kelime eklendiği cümlede boşluk olarak sorulur, yanlış bildiğin turun sonunda bir kez daha gelir.</p>
+      <p class="lede">Soruyu çözdükten sonra metinde bilmediğin kelimeye çift tıkla (telefonda basılı tut), buraya düşer. Biriktirdiklerini seçip grup yap. Grubu açınca kaç tur döneceğini sen yazarsın; her turda kartların sırası karışır. İstersen kart yerine <b>cümlede çalış</b>: kelime eklendiği cümlede boşluk olarak sorulur, yanlış bildiğin turun sonunda bir kez daha gelir. Her kelimenin kendi sırası var: bildiğin bir sonraki aralığa geçer, bilemediğin yarın yeniden gelir, bakmadan geçtiğin ilerlemez.</p>
       ${due.length ? `<div class="sheet field" style="margin-bottom:16px"><span class="label">Bugün</span>${due.map(groupRow).join('')}</div>` : ''}
       ${hard.length ? `<div class="sheet field" style="margin-bottom:16px"><span class="label">Zorlandıkların · ${hard.length}</span>
         <p class="muted" style="margin:0">${hard.slice(0, 12).map((w) => esc(w.lemma)).join(', ')}${hard.length > 12 ? '…' : ''}</p>
         <div class="actions"><button class="btn ghost" id="w-hard">Kartla çalış</button><button class="btn ghost" id="w-hard-ctx" ${d.words.length >= 2 ? '' : 'disabled'}>Cümlede çalış</button></div>
-        <p class="note">Çalışırken bilemediğin kelime buraya girer, grubunda da en başta gelir. Üst üste iki çalışmada bilirsen çıkar. Grupların tekrar günleri değişmez.</p></div>` : ''}
+        <p class="note">Çalışırken bilemediğin kelime buraya girer, grubunda da en başta gelir. Üst üste iki çalışmada bilirsen çıkar. Buradaki ek çalışma kelimelerin tekrar gününü değiştirmez.</p></div>` : ''}
       <div class="sheet field" style="margin-bottom:16px"><span class="label">Topladıkların · <span id="w-n">${loose.length}</span></span>
         ${loose.length ? `<div class="actions" style="margin:0 0 6px"><button class="link small" id="w-ten">Son 10'u seç</button><button class="link small" id="w-all">Hepsini seç</button><button class="link small" id="w-none">Seçimi temizle</button></div>
         <ul class="wl">${loose.map(wordRow).join('')}</ul>
@@ -2610,11 +2766,11 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     }
     $$('[data-study]', box).forEach((b) => (b.onclick = () => {
       const g = d.groups.find((x) => x.id === Number(b.dataset.study));
-      studyGroup(g, inGroup(g), d.today);
+      studyGroup(g, toStudy(g), d.today);
     }));
     $$('[data-ctx]', box).forEach((b) => (b.onclick = () => {
       const g = d.groups.find((x) => x.id === Number(b.dataset.ctx));
-      studyGroup(g, inGroup(g), d.today, 'ctx', d.words);
+      studyGroup(g, toStudy(g), d.today, 'ctx', d.words);
     }));
     $$('[data-gdel]', box).forEach((b) => (b.onclick = async () => {
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Silinsin mi? Kelimeler topladıklarına döner'; return; }
@@ -2680,7 +2836,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
 
   // Grup çalışması: kartlar her turda karışık sırayla gelir; tur sayısı sağ üstteki kutudan değiştirilebilir.
   // mode 'ctx': kelime eklendiği cümlede boşluk olarak sorulur (cümlesi yoksa Türkçe anlamından); şıklar pool'dan.
-  function studyGroup(g, list, today, mode = 'card', pool = list) {
+  function studyGroup(g, list, today, mode = 'card', pool = list, done) {
     show('vocab');
     const box = $('#v-vocab');
     const seq = viewSeq;
@@ -2689,6 +2845,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     const mix = (l) => shuffle(l).sort((x, y) => (y.hard > 0) - (x.hard > 0));
     let order = mix([...list]);
     const failed = new Set(); // bu çalışmada en az bir kez bilinemeyenler
+    const proven = new Set(); // en az bir kez bakılıp bilinenler; bakmadan geçilen kanıt sayılmaz
     const op = newOp();
     box.innerHTML = `<div class="studyhead"><div><span class="label">${esc(g.name)}${mode === 'ctx' ? ' · cümlede' : ''}</span><div class="small faint num" id="s-pos" aria-live="polite"></div></div>
         <label class="reps">Kaç tur? <input id="s-reps" type="number" min="1" max="20" inputmode="numeric" value="${total}"></label></div>
@@ -2729,15 +2886,16 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
       const last = round >= total && i + 1 >= order.length;
       $('#s-card').innerHTML = `<div class="index">
           <div class="lemma">${esc(w.lemma)}${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''}</div>
-          <div id="front"><p class="muted" style="margin:0 0 18px">Anlamını hatırlamaya çalış, sonra kartı çevir. Biliyorsan bakmadan geç.</p><div class="actions" style="justify-content:center;margin:0"><button class="btn" id="reveal">Kartı çevir <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-skip">${last ? 'Bakmadan bitir' : 'Bakmadan geç'} <kbd style="color:inherit;border-color:currentColor">→</kbd></button></div></div>
+          <div id="front"><p class="muted" style="margin:0 0 18px">Anlamını hatırlamaya çalış, sonra kartı çevir. Bakmadan geçtiğin kelime bilinmiş sayılmaz.</p><div class="actions" style="justify-content:center;margin:0"><button class="btn" id="reveal">Kartı çevir <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-skip">${last ? 'Bakmadan bitir' : 'Bakmadan geç'} <kbd style="color:inherit;border-color:currentColor">→</kbd></button></div></div>
           <div id="back" hidden><p class="sense">${esc(w.sense)}</p>${ex ? `<p class="ex">${ex}</p>` : ''}${w.exampleTr ? `<p class="ex-tr">${esc(w.exampleTr)}</p>` : ''}${w.exampleSrc ? `<p class="ex-src">Örnek: <a href="https://tatoeba.org/tr/sentences/show/${Number(w.exampleSrc.id)}" target="_blank" rel="noopener">Tatoeba #${Number(w.exampleSrc.id)}</a>, ${esc(w.exampleSrc.by)} · CC BY 2.0 FR</p>` : ''}
             <div class="actions" style="justify-content:center;margin:0"><button class="btn" id="s-next">Bildim <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-miss">Bilemedim <kbd>←</kbd></button></div></div>
         </div>`;
       const reveal = () => { $('#front').hidden = true; $('#back').hidden = false; $('#s-next').focus({ preventScroll: true }); };
       const next = () => { i++; card(); };
+      const knew = () => { proven.add(w.lemma); next(); };
       $('#reveal').onclick = reveal;
       $('#s-skip').onclick = next;
-      $('#s-next').onclick = next;
+      $('#s-next').onclick = knew;
       $('#s-miss').onclick = () => { miss(w); next(); };
       $('#reveal').focus({ preventScroll: true });
       // Boşluk: önce çevir, sonra geç. Sol ok: bilemedim. Sağ ok: her zaman sonraki kart (ön yüzde bakmadan geçer).
@@ -2745,7 +2903,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
         if (e.key === 'ArrowLeft' && $('#front').hidden) { e.preventDefault(); miss(w); return next(); }
         if (e.key !== ' ' && e.key !== 'ArrowRight') return;
         e.preventDefault();
-        if (e.key === ' ' && !$('#front').hidden) reveal(); else next();
+        if (!$('#front').hidden) e.key === ' ' ? reveal() : next(); else knew();
       };
     };
     // Boşluk: kelimenin cümledeki biçimi (tek kelimelik lemma); bulunmazsa anlamdan sorulur.
@@ -2781,7 +2939,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
           const x = opts.find((y) => y.key === el.dataset.k);
           if (x.ok) el.classList.add('right'); else if (x === o) el.classList.add('wrong');
         });
-        if (!o.ok) miss(w);
+        if (!o.ok) miss(w); else proven.add(w.lemma);
         const again = !o.ok && order.length - 1 > i;
         $('#q-back').hidden = false;
         $('#q-back').innerHTML = `<p class="sense" style="margin-top:18px"><b>${esc(w.lemma)}</b>${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''} · ${esc(w.sense)}</p>
@@ -2806,16 +2964,18 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
       finishing = true;
       keyHandler = null;
       $('#s-pos').textContent = `${total} tur bitti`;
-      const result = { op, missed: [...failed], known: list.map((w) => w.lemma).filter((l) => !failed.has(l)) };
+      const rest = list.map((w) => w.lemma).filter((l) => !failed.has(l));
+      const result = { op, missed: [...failed], known: rest.filter((l) => proven.has(l)), skipped: rest.filter((l) => !proven.has(l)) };
       let r, d;
       try { [r, d] = [await (g.id == null ? api('POST', '/api/words/practice', result) : api('POST', '/api/groups/done', { id: g.id, reps: total, ...result })), await api('GET', '/api/words').catch(() => null)]; }
       catch (err) { finishing = false; if (alive(seq)) { $('#s-card').innerHTML = '<div id="s-err"></div>'; errBox($('#s-err'), err.message, finish); } return; }
       if (!alive(seq)) return;
+      if (done) return done({ n: list.length, failed: failed.size });
       const ng = r.group ?? g;
-      const plan = g.id == null ? 'Bilemediklerin listede kaldı; bildiklerin bir çalışma sonra çıkar.' : !r.counted ? 'Bu grup bugün tekrar beklemiyordu; ek çalışma planı değiştirmedi.'
-        : ng.due == null ? 'Bu grubun bütün tekrarları bitti.' : `Sıradaki tekrar ${dayLabel(ng.due, today)}.`;
+      const plan = g.id == null ? 'Bilemediklerin listede kaldı; bildiklerin bir çalışma sonra çıkar.' : !r.counted ? `Bu kelimeler bugün tekrar beklemiyordu; ek çalışma planı değiştirmedi${failed.size ? ', yalnız bilemediklerin yarına alındı' : ''}.`
+        : ng.due == null ? 'Bu grubun bütün tekrarları bitti.' : `${failed.size ? 'Bilemediklerin yarın, bildiklerin kendi aralığında yeniden gelecek. ' : ''}${result.skipped.length ? `Bakmadan geçtiğin ${result.skipped.length} kelime ilerlemedi. ` : ''}Sıradaki tekrar ${dayLabel(ng.due, today)}.`;
       // Bugün tekrar bekleyen başka grup varsa önerilir; istemezse öneriyi kapatır.
-      const words = (x) => (d?.words ?? []).filter((w) => w.groupId === x.id);
+      const words = (x) => { const all = (d?.words ?? []).filter((w) => w.groupId === x.id), now = all.filter((w) => w.isDue); return now.length ? now : all; };
       const dueNext = (d?.groups ?? []).filter((x) => x.isDue && x.id !== g.id && words(x).length);
       const nx = dueNext[0];
       if (d) updateDueBadge(d.groups.filter((x) => x.isDue).reduce((n, x) => n + words(x).length, 0));
@@ -2840,7 +3000,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
   }
 
   // ---------- başlangıç ----------
-  const GO = { dash: () => renderDash(), measure: () => renderExam(), library: () => renderLibrary(), mistakes: () => renderMistakes(), vocab: () => renderWords(), account: () => renderAccount(), strategy: () => renderStrategy() };
+  const GO = { dash: () => renderDash(), measure: () => renderExam(), library: () => renderLibrary(), mistakes: () => renderMistakes(), vocab: () => renderWords(), account: () => renderAccount(), strategy: () => renderStrategy(), connect: () => renderConnect() };
   $$('[data-go]').forEach((b) => (b.onclick = () => GO[b.dataset.go]()));
   $('#logout').onclick = async (e) => {
     const b = e.currentTarget;
@@ -2869,7 +3029,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     }
     setStreak(me.habit); streakAt = Date.now();
     if (me.profile.target_score == null) return openOnboard();
-    renderDash();
+    if (!openHash()) renderDash();
     paintNet();
     refreshPack().catch(() => {});
   }

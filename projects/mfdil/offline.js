@@ -1,4 +1,5 @@
 // src/core/curriculum.js
+var EXAM = { totalQuestions: 80, pointPerCorrect: 1.25, minutes: 180 };
 var SECTIONS = {
   vocab: { label: "Kelime", count: 6, targetSec: 45 },
   grammar: { label: "Dilbilgisi", count: 10, targetSec: 50 },
@@ -138,6 +139,55 @@ function cost(item, target, dueLemmas) {
   return Math.abs(item.difficulty - target) / 100 - Math.min(MAX_DUE_BONUS, due * DUE_WORD_BONUS);
 }
 
+// src/core/score.js
+function scoreFromCorrect(correct) {
+  return correct * EXAM.pointPerCorrect;
+}
+function requiredCorrect(target) {
+  if (!(target >= 0 && target <= 100)) throw new RangeError("Hedef puan 0-100 arası olmalı");
+  return Math.max(0, Math.ceil(target / EXAM.pointPerCorrect - 1e-9));
+}
+function planToTarget(target, accuracy = {}) {
+  const required = requiredCorrect(target);
+  const rows = Object.entries(SECTIONS).map(([section, { count }]) => {
+    const measured = typeof accuracy[section] === "number";
+    const current = measured ? count * accuracy[section] : 0;
+    return { section, count, measured, current };
+  });
+  const expected = rows.reduce((s, r) => s + r.current, 0);
+  const gap = Math.max(0, required - expected);
+  const potential = rows.reduce((s, r) => s + (r.count - r.current), 0);
+  const raw = rows.map((r) => Math.min(r.count, r.current + (potential > 0 ? gap * (r.count - r.current) / potential : 0)));
+  const targets = raw.map((x) => Math.floor(x + 1e-9));
+  let missing = Math.max(required, Math.round(expected)) - targets.reduce((s, x) => s + x, 0);
+  for (const i of raw.map((x, i2) => i2).sort((a, b) => raw[b] - targets[b] - (raw[a] - targets[a]))) {
+    if (missing <= 0) break;
+    if (targets[i] < rows[i].count) {
+      targets[i]++;
+      missing--;
+    }
+  }
+  const perSection = rows.map((r, i) => ({
+    section: r.section,
+    label: SECTIONS[r.section].label,
+    count: r.count,
+    measured: r.measured,
+    currentCorrect: round1(r.current),
+    targetCorrect: targets[i]
+  }));
+  return {
+    target,
+    required,
+    expectedCorrect: round1(expected),
+    expectedScore: round1(scoreFromCorrect(expected)),
+    gap: round1(gap),
+    perSection
+  };
+}
+function round1(x) {
+  return Math.round(x * 10) / 10;
+}
+
 // src/core/study.js
 var DAY = 864e5;
 var TR_OFFSET = 3 * 36e5;
@@ -150,15 +200,21 @@ function reviewState(history, now = Date.now()) {
   const due = Date.parse(history.at(-1).at) + REVIEW_DAYS[stage] * DAY;
   return { done: false, stage, due: new Date(due).toISOString(), isDue: due <= now };
 }
+var wantsFresh = (state) => !state.done && state.stage === REVIEW_DAYS.length - 1;
 function reviewQueue(attempts, now = Date.now()) {
   const byItem = /* @__PURE__ */ new Map();
+  const replaced = new Set(attempts.map((a) => a.reviewOf).filter(Boolean));
   for (const a of attempts) byItem.set(a.itemId, [...byItem.get(a.itemId) ?? [], a]);
   const out = [];
   for (const [itemId, list] of byItem) {
-    if (!list[0].firstAttempt || list[0].correct) continue;
-    out.push({ itemId, ...reviewState(list, now) });
+    if (!list[0].firstAttempt || list[0].correct && !list[0].unsure) continue;
+    out.push({ itemId, ...replaced.has(itemId) ? { done: true, stage: REVIEW_DAYS.length } : reviewState(list, now) });
   }
   return out;
+}
+function freshFor({ skill, trap, difficulty }, pool, taken = /* @__PURE__ */ new Set()) {
+  const fit = pool.filter((it) => it.skill === skill && !taken.has(it.id) && (!trap || it.options.some((o) => o.trap === trap)));
+  return fit.sort((a, b) => Math.abs(a.difficulty - difficulty) - Math.abs(b.difficulty - difficulty))[0] ?? null;
 }
 function habit(attempts, weeklyMinutes, now = Date.now()) {
   const days = new Set(attempts.map((a) => dayOf(a.at)));
@@ -179,11 +235,66 @@ function habit(attempts, weeklyMinutes, now = Date.now()) {
     goalMinutes: weeklyMinutes ? Math.round(weeklyMinutes / 7) : null
   };
 }
+var PLAN_MAX_WEEKS = 12;
+var STUDY_SPLIT = { focus: 0.65, vocab: 0.2, review: 0.15 };
+function examPlan({ examDate, weeklyMinutes, perSection, formsLeft = [], now = Date.now() }) {
+  if (!examDate || !weeklyMinutes) return null;
+  const daysLeft = Math.ceil((Date.parse(examDate) - now) / DAY);
+  if (!(daysLeft > 0)) return null;
+  const weeks = Math.max(1, Math.ceil(daysLeft / 7));
+  const prio = new Map(perSection.map((r) => [r.section, r.measured ? Math.max(0, r.targetCorrect - r.currentCorrect) : r.count]));
+  const forms = [...formsLeft];
+  const out = [];
+  for (let w = 0; w < Math.min(weeks, PLAN_MAX_WEEKS); w++) {
+    const fromEnd = weeks - w;
+    const ranked = [...prio].sort((a, b) => b[1] - a[1]);
+    const focus = ranked.filter(([, p]) => p > 0).slice(0, 2).map(([s]) => s);
+    for (const s of focus) prio.set(s, prio.get(s) / 2);
+    const mock = fromEnd === 1 || fromEnd % 3 === 0;
+    const minutes = Math.round(weeklyMinutes * (fromEnd === 1 ? 0.6 : 1));
+    out.push({
+      week: w + 1,
+      start: new Date(now + w * 7 * DAY).toISOString().slice(0, 10),
+      focus: fromEnd === 1 ? [] : focus.map((s) => ({ section: s, label: SECTIONS[s].label, unmeasured: !perSection.find((r) => r.section === s)?.measured })),
+      mock: mock ? forms.shift() ?? "review" : null,
+      minutes,
+      split: fromEnd === 1 ? null : Object.fromEntries(Object.entries(STUDY_SPLIT).map(([k, v]) => [k, Math.round(minutes * v)])),
+      finalWeek: fromEnd === 1
+    });
+  }
+  return { daysLeft, weeks, rows: out };
+}
+var SECTION_RECENT = 20;
+function studyPlan(profile, attempts, formsLeft = [], now = Date.now()) {
+  if (profile.target_score == null) return { plan: null, examPlan: null, focus: [], daysLeft: null };
+  const bySection = {};
+  for (const a of attempts.filter(measurable)) (bySection[a.section] ??= []).push(a.correct);
+  const accuracy = Object.fromEntries(Object.entries(bySection).filter(([, l]) => l.length >= MIN_EVIDENCE).map(([k, l]) => {
+    const r = l.slice(-SECTION_RECENT);
+    return [k, r.filter(Boolean).length / r.length];
+  }));
+  const plan = planToTarget(profile.target_score, accuracy);
+  const exam = examPlan({ examDate: profile.exam_date, weeklyMinutes: profile.weekly_minutes, perSection: plan.perSection, formsLeft, now });
+  return { plan, examPlan: exam, focus: (exam?.rows[0]?.focus ?? []).map((f) => f.section), daysLeft: exam?.daysLeft ?? null };
+}
 
 // src/core/tutor.js
 var BRIEF_BELOW = 0.7;
 var WEAK_PREREQ = 0.6;
 var MAX_SAME_SKILL_BLOCKS = 2;
+var PRIOR_RATE = 0.55;
+var PRIOR_N = 4;
+var UNSURE_WEIGHT = 0.35;
+var SIBLING_EVIDENCE = 0.3;
+var NOT_READY = 0.4;
+var PLAN_FOCUS = 1.4;
+var RECENT_RUN = 0.7;
+var STALE_AFTER = 14;
+var STALE_SPAN = 30;
+var STALE_WEIGHT = 0.15;
+var COVER_EVERY = 6;
+var FINAL_DAYS = 7;
+var DAY2 = 864e5;
 function weight(skill) {
   const { section } = SKILLS[skill];
   return SECTIONS[section].count / skillsOfSection(section).length;
@@ -198,8 +309,9 @@ function streakBlocks(attempts, blockSize) {
   for (let i = attempts.length - 1; i >= 0 && attempts[i].skill === attempts.at(-1).skill; i--) n++;
   return Math.floor(n / blockSize);
 }
-function nextStep({ attempts, lastSkills = [], briefsSeen = /* @__PURE__ */ new Set(), skills = Object.keys(SKILLS), streakBlocks: streakBlocks2 = 0 }) {
+function nextStep({ attempts, lastSkills = [], briefsSeen = /* @__PURE__ */ new Set(), skills = Object.keys(SKILLS), streakBlocks: streakBlocks2 = 0, focus = [], daysLeft = null, now = Date.now() }) {
   const stats = skillStats(attempts);
+  const finalWeek = daysLeft != null && daysLeft <= FINAL_DAYS;
   const label = (s) => SKILLS[s].label;
   const current = lastSkills[0];
   if (current && repeatedError(attempts, current)) {
@@ -210,15 +322,64 @@ function nextStep({ attempts, lastSkills = [], briefsSeen = /* @__PURE__ */ new 
   }
   const tired = streakBlocks2 >= MAX_SAME_SKILL_BLOCKS;
   const rested = skills.filter((s) => !(tired && s === current));
-  const pool = rested.length ? rested : skills;
+  const open = rested.length ? rested : skills;
+  const known = open.filter((s) => stats[s]?.enoughData);
+  const pool = finalWeek && known.length ? known : open;
+  const estimate = estimator(attempts);
+  const lastAt = {};
+  for (const a of attempts) if (a.at) lastAt[a.skill] = Date.parse(a.at);
   const ready = (s) => SKILLS[s].prereqs.every((p) => stats[p]?.enoughData);
-  const unknown = pool.filter((s) => !stats[s]?.enoughData).sort((a, b) => ready(b) - ready(a) || weight(b) - weight(a));
-  if (unknown.length) {
-    return step(unknown[0], stats, briefsSeen, `${label(unknown[0])} konusunda seni henüz tanımıyoruz; kısa bir yoklama yapalım.`);
+  const priority = (s) => {
+    const e = estimate(s);
+    const idle = lastAt[s] ? (now - lastAt[s]) / DAY2 - STALE_AFTER : 0;
+    const stale = STALE_WEIGHT * Math.min(1, Math.max(0, idle / STALE_SPAN));
+    return weight(s) * (1 - e.rate + UNSURE_WEIGHT * e.doubt + stale) * (!stats[s]?.enoughData && !ready(s) ? NOT_READY : 1) * (focus.includes(SKILLS[s].section) ? PLAN_FOCUS : 1) * (lastSkills.slice(1, 3).includes(s) ? RECENT_RUN : 1);
+  };
+  const answered = attempts.filter(measurable).length;
+  if (!finalWeek && Math.floor(answered / 5) % COVER_EVERY === COVER_EVERY - 1) {
+    const age = (s) => (!stats[s]?.enoughData ? 1e6 : lastAt[s] ? (now - lastAt[s]) / DAY2 : 0) + weight(s) / 100 - (ready(s) ? 0 : 1);
+    const cover = pool.reduce((x, y) => age(y) > age(x) ? y : x);
+    if (!stats[cover]?.enoughData) return step(cover, stats, briefsSeen, `${label(cover)} konusunda seni henüz tanımıyoruz; kısa bir yoklama yapalım.`);
+    if (age(cover) > STALE_AFTER) return step(cover, stats, briefsSeen, `${label(cover)} konusuna ${Math.floor(age(cover))} gündür bakmadık; unutmamak için kısa bir tekrar.`);
   }
-  const best = pool.sort((a, b) => weight(b) * (1 - stats[b].now) - weight(a) * (1 - stats[a].now))[0];
+  const best = pool.map((s) => [s, priority(s)]).reduce((x, y) => y[1] > x[1] + 1e-9 ? y : x)[0];
+  const planned = focus.includes(SKILLS[best].section) ? ` ${SECTIONS[SKILLS[best].section].label} sınav planında bu haftanın odağı.` : "";
+  if (!stats[best]?.enoughData) {
+    return step(best, stats, briefsSeen, `${label(best)} konusunda seni henüz tanımıyoruz; kısa bir yoklama yapalım.${planned}`);
+  }
   const pct = Math.round(stats[best].now * 100);
-  return step(best, stats, briefsSeen, `Bugün ${label(best)} çalışıyoruz: son cevaplarında başarın %${pct} ve sınavda en çok puan kazandıracak konu bu.`);
+  const why = finalWeek ? "sınav haftasında yeni konu açmıyoruz, en çok puan bırakabileceğin bildik konu bu." : "sınavda en çok puan kazandıracak konulardan biri bu.";
+  return step(best, stats, briefsSeen, `Bugün ${label(best)} çalışıyoruz: son cevaplarında başarın %${pct} ve ${why}${planned}`);
+}
+function estimator(attempts) {
+  const own = {}, section = {};
+  let all = { n: 0, ok: 0 };
+  const add = (o, k, ok) => {
+    const x = o[k] ??= { n: 0, ok: 0 };
+    x.n++;
+    x.ok += ok;
+  };
+  const bySkill = {};
+  for (const a of attempts.filter(measurable)) (bySkill[a.skill] ??= []).push(a.correct);
+  for (const [skill, list] of Object.entries(bySkill)) {
+    for (const c of list.slice(-RECENT)) {
+      add(own, skill, +c);
+      add(section, SKILLS[skill].section, +c);
+      all.n++;
+      all.ok += +c;
+    }
+  }
+  const pull = (x, prior) => ((x?.ok ?? 0) + PRIOR_N * prior) / ((x?.n ?? 0) + PRIOR_N);
+  const general = pull(all, PRIOR_RATE);
+  return (skill) => {
+    const mine = own[skill], sec = section[SKILLS[skill].section];
+    const n = mine?.n ?? 0;
+    return {
+      // Yeterli verisi olan beceri olduğu gibi: tahmin yalnız boşluğu doldurur.
+      rate: n >= MIN_EVIDENCE ? mine.ok / n : pull(mine, pull(sec, general)),
+      doubt: Math.max(0, 1 - (n + SIBLING_EVIDENCE * ((sec?.n ?? 0) - n)) / MIN_EVIDENCE)
+    };
+  };
 }
 function chosenStep(skill, attempts, briefsSeen = /* @__PURE__ */ new Set()) {
   return step(skill, skillStats(attempts), briefsSeen, "Bu konuyu sen seçtin.");
@@ -243,6 +404,32 @@ function finishSession(group, today) {
   const stage = group.stage + 1;
   const gap = stage > group.gaps.length ? group.every : group.gaps[stage - 1];
   return { ...group, stage, due: gap ? addDays(today, gap) : null };
+}
+var wordState = (w, group) => w.due == null && !w.stage ? { stage: group.stage, due: group.due } : { stage: w.stage, due: w.due ?? null };
+function planWord(state, group, result, today) {
+  const tomorrow = addDays(today, 1);
+  if (result === "missed") return { stage: Math.floor(state.stage / 2), due: tomorrow };
+  if (!result || !isDue(state, today)) return state;
+  if (result === "skipped") {
+    const gap = state.stage > group.gaps.length ? group.every : group.gaps[state.stage - 1];
+    return { stage: state.stage, due: addDays(today, gap ?? 1) };
+  }
+  const { stage, due } = finishSession({ ...group, ...state }, today);
+  return { stage, due };
+}
+function groupState(states, today) {
+  const open = states.filter((s) => s.due != null);
+  return {
+    due: open.length ? open.map((s) => s.due).sort()[0] : null,
+    stage: states.length ? Math.min(...(open.length ? open : states).map((s) => s.stage)) : 0,
+    dueCount: states.filter((s) => isDue(s, today)).length
+  };
+}
+var uniq = (a) => [...new Set(Array.isArray(a) ? a.filter((x) => typeof x === "string") : [])];
+function sessionResults({ missed, skipped, known }) {
+  const out = /* @__PURE__ */ new Map();
+  for (const [name, list] of [["known", known], ["skipped", skipped], ["missed", missed]]) for (const l of uniq(list)) out.set(l, name);
+  return out;
 }
 function cleanWord(text) {
   const w = String(text ?? "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
@@ -287,7 +474,7 @@ function findSentence(texts, word) {
 var BLOCK = { short: 5, long: 10 };
 var LIST_LIMIT = 40;
 var HARD = 2;
-var emptyLocal = () => ({ attempts: [], items: {}, words: null, added: [], groups: {}, hard: {}, marks: {}, briefs: [] });
+var emptyLocal = () => ({ attempts: [], items: {}, words: null, added: [], groups: {}, sched: {}, hard: {}, marks: {}, briefs: [] });
 var fail = (msg) => {
   throw Object.assign(new Error(msg), { offline: true });
 };
@@ -303,19 +490,27 @@ function lexiconOf(pack) {
 var itemsOf = ({ pack, local }) => new Map([...pack.items, ...Object.values(local.items)].map((it) => [it.id, it]));
 var historyOf = ({ pack, local }) => [...pack.attempts, ...local.attempts];
 var practiceOf = (s) => historyOf(s).filter((a) => a.mode === "practice");
+var planOf = (s) => studyPlan(s.pack.me.profile, historyOf(s), (s.pack.report.forms ?? []).filter((f) => !s.pack.report.miniTests?.some((m) => m.form === f)), s.now);
 var seenOf = ({ pack, local }) => /* @__PURE__ */ new Set([...pack.seen, ...local.attempts.map((a) => a.itemId)]);
 function wordsOf({ pack, local, now }) {
   const base = local.words ?? pack.words;
   const today = dayOf2(new Date(now));
   const have = new Set(base.words.map((w) => w.lemma));
+  const groups = base.groups.map((g) => ({ ...g, ...local.groups[g.id] }));
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const words = [...local.added.filter((w) => !have.has(w.lemma)), ...base.words].map((w) => {
+    const g = byId.get(w.groupId);
+    const plan = g ? wordState({ ...w, ...local.sched?.[w.lemma] }, g) : { stage: 0, due: null };
+    return { ...w, ...plan, isDue: isDue(plan, today), hard: local.hard[w.lemma] ?? w.hard ?? 0 };
+  });
   return {
     ...base,
     today,
-    groups: base.groups.map((g) => {
-      const x = { ...g, ...local.groups[g.id] };
-      return { ...x, isDue: isDue(x, today) };
+    groups: groups.map((g) => {
+      const x = groupState(words.filter((w) => w.groupId === g.id), today);
+      return { ...g, ...x, isDue: x.dueCount > 0 };
     }),
-    words: [...local.added.filter((w) => !have.has(w.lemma)), ...base.words].map((w) => ({ ...w, hard: local.hard[w.lemma] ?? w.hard ?? 0 }))
+    words
   };
 }
 function markHard(s, { missed = [], known = [] }) {
@@ -354,17 +549,28 @@ function notebook(s) {
   const byItem = /* @__PURE__ */ new Map();
   for (const a of historyOf(s)) byItem.set(a.itemId, [...byItem.get(a.itemId) ?? [], a]);
   const row = (it, a) => ({ ...it, chosen: a?.chosen ?? null, at: a?.at ?? null });
+  const passed = new Set(historyOf(s).filter((a) => a.reviewOf && a.correct).map((a) => a.reviewOf));
   const list = reviewQueue(historyOf(s), s.now).map(({ itemId, ...review }) => {
     const [first, ...later] = byItem.get(itemId);
-    return { id: itemId, first, review, fixed: later.some((a) => a.correct) };
+    return { id: itemId, first, review, fixed: later.some((a) => a.correct) || passed.has(itemId) };
   });
   const marked = new Set(s.pack.mistakes.marked);
   for (const [id, on] of Object.entries(s.local.marks)) on ? marked.add(id) : marked.delete(id);
   return {
     list,
-    items: list.filter((e) => items.has(e.id)).sort((a, b) => a.fixed - b.fixed || b.first.at.localeCompare(a.first.at)).map((e) => ({ ...row(items.get(e.id), e.first), trapLabel: TRAPS[e.first.trap] ?? null, fromExam: e.first.mode === "exam", fixed: e.fixed, review: e.review })),
+    items: list.filter((e) => items.has(e.id)).sort((a, b) => a.fixed - b.fixed || b.first.at.localeCompare(a.first.at)).map((e) => ({ ...row(items.get(e.id), e.first), trapLabel: TRAPS[e.first.trap] ?? null, unsure: e.first.correct, fromExam: e.first.mode === "exam", fixed: e.fixed, review: e.review })),
     marked: [...marked].filter((id) => items.has(id)).map((id) => row(items.get(id), byItem.get(id)?.at(-1)))
   };
+}
+function withFresh(s, list) {
+  const pool = [...itemsOf(s).values()], taken = seenOf(s);
+  return list.map((it) => {
+    const trap = it.options.find((o) => o.key === it.chosen)?.trap ?? null;
+    const fresh = wantsFresh(it.review) && freshFor({ skill: it.skill, trap: it.chosen === it.answer ? null : trap, difficulty: it.difficulty }, pool, taken);
+    if (!fresh) return it;
+    taken.add(fresh.id);
+    return { ...fresh, reviewOf: it.id, trapLabel: it.trapLabel, review: it.review };
+  });
 }
 function next(s, q) {
   const { pack, local } = s;
@@ -382,9 +588,10 @@ function next(s, q) {
   const chosen = q.get("skill");
   const skills = Object.keys(SKILLS).filter((k) => (!chosen || k === chosen) && pool.some((it) => it.skill === k && !seenIds.has(it.id)));
   if (!skills.length) return { exhausted: true, offline: true };
-  const attempts = practiceOf(s);
+  const attempts = historyOf(s), practice = practiceOf(s);
+  const { focus, daysLeft } = planOf(s);
   const briefsSeen = /* @__PURE__ */ new Set([...pack.briefsSeen, ...local.briefs]);
-  const step2 = chosen ? chosenStep(chosen, attempts, briefsSeen) : nextStep({ attempts, lastSkills: recentSkills(attempts), streakBlocks: streakBlocks(attempts, block), briefsSeen, skills });
+  const step2 = chosen ? chosenStep(chosen, attempts, briefsSeen) : nextStep({ attempts, lastSkills: recentSkills(practice), streakBlocks: streakBlocks(practice, block), briefsSeen, skills, focus, daysLeft, now: s.now });
   const out = { step: { ...step2, skillLabel: SKILLS[step2.skill].label } };
   if (q.get("peek") === "1") return { ...out, size: block };
   if (step2.phase === "brief") {
@@ -403,22 +610,21 @@ function next(s, q) {
   });
   return { ...out, items, warmup: 0, explainAtEnd };
 }
-var dueWords = (d) => {
-  const due = new Set(d.groups.filter((g) => g.isDue).map((g) => g.id));
-  return d.words.filter((w) => due.has(w.groupId));
-};
+var dueWords = (d) => d.words.filter((w) => w.isDue);
 var ROUTES = {
   "GET /api/me": (s) => {
     const d = wordsOf(s);
     const due = dueWords(d);
-    return { ...s.pack.me, habit: habit(practiceOf(s), s.pack.me.profile.weekly_minutes, s.now), dueWords: due.length, dueGroups: new Set(due.map((w) => w.groupId)).size, deckSize: d.words.length };
+    return { ...s.pack.me, habit: habit(historyOf(s), s.pack.me.profile.weekly_minutes, s.now), dueWords: due.length, dueGroups: new Set(due.map((w) => w.groupId)).size, deckSize: d.words.length };
   },
-  // Plan, tuzak ve haftalık özet paketin alındığı andaki halidir; seri, tekrar ve konu haritası güncel hesaplanır.
+  // Tuzak ve haftalık özet paketin alındığı andaki halidir; plan, seri, tekrar ve konu haritası güncel hesaplanır.
   "GET /api/report": (s) => {
-    const attempts = practiceOf(s);
+    const attempts = historyOf(s);
+    const { plan, examPlan: examPlan2 } = planOf(s);
     const queue = notebook(s).list.map((e) => e.review);
     return {
       ...s.pack.report,
+      ...plan && { plan, examPlan: examPlan2 },
       answered: attempts.length,
       weak: weakMap(attempts).map((w) => ({ ...w, label: SKILLS[w.skill]?.label ?? w.skill })),
       habit: habit(attempts, s.pack.me.profile.weekly_minutes, s.now),
@@ -443,7 +649,7 @@ var ROUTES = {
   "GET /api/mistakes": (s, q) => {
     const n = notebook(s);
     const due = n.list.filter((e) => e.review.isDue).length;
-    if (q.get("due") === "1") return { total: n.list.length, fixed: 0, limit: LIST_LIMIT, due, items: n.items.filter((it) => it.review.isDue).slice(0, LIST_LIMIT), marked: [] };
+    if (q.get("due") === "1") return { total: n.list.length, fixed: 0, limit: LIST_LIMIT, due, items: ((l) => q.get("fresh") === "1" ? withFresh(s, l) : l)(n.items.filter((it) => it.review.isDue).slice(0, LIST_LIMIT)), marked: [] };
     return { total: n.list.length, fixed: n.list.filter((e) => e.fixed).length, limit: LIST_LIMIT, due, items: n.items.slice(0, LIST_LIMIT), marked: n.marked.slice(0, LIST_LIMIT) };
   },
   "POST /api/answer": (s, q, b) => {
@@ -463,6 +669,8 @@ var ROUTES = {
       warmup: false,
       firstAttempt,
       mode: "practice",
+      unsure: b.unsure === true,
+      reviewOf: b.reviewOf && b.reviewOf !== it.id ? b.reviewOf : null,
       at: b.at
     });
     s.local.items[it.id] ??= it;
@@ -498,12 +706,20 @@ var ROUTES = {
     return { ok: true };
   },
   "POST /api/groups/done": (s, q, b) => {
-    const g = wordsOf(s).groups.find((x) => x.id === b.id) ?? fail("Grup bulunamadı");
+    const g = wordsOf(s).groups.find((x2) => x2.id === b.id) ?? fail("Grup bulunamadı");
     const today = dayOf2(new Date(s.now));
-    const after = finishSession(g, today);
-    s.local.groups[g.id] = { stage: after.stage, due: after.due, reps: b.reps };
+    const results = sessionResults(b);
+    let counted = false;
+    const after = wordsOf(s).words.filter((w) => w.groupId === g.id).map((w) => {
+      if (results.has(w.lemma) && w.isDue) counted = true;
+      const plan = planWord({ stage: w.stage, due: w.due }, g, results.get(w.lemma), today);
+      (s.local.sched ??= {})[w.lemma] = plan;
+      return plan;
+    });
+    s.local.groups[g.id] = { reps: b.reps };
     markHard(s, b);
-    return { counted: after.stage !== g.stage, group: { ...g, ...s.local.groups[g.id], isDue: isDue(after, today) } };
+    const x = groupState(after, today);
+    return { counted, group: { ...g, ...x, reps: b.reps, isDue: x.dueCount > 0 } };
   }
 };
 var supports = (method, path) => `${method} ${path.split("?")[0]}` in ROUTES;
