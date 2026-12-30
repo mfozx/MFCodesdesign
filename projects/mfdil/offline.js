@@ -1,3 +1,106 @@
+// src/core/elo.js
+var START_RATING = 1200;
+var C = Math.LN10 / 400;
+function expectedScore(userRating, itemRating) {
+  return 1 / (1 + 10 ** ((itemRating - userRating) / 400));
+}
+var EXAM_LEVEL = 1280;
+function examRate(attempts) {
+  const n = attempts.length, right = attempts.filter((a) => a.correct).length;
+  if (!n) return null;
+  if (attempts.some((a) => !Number.isFinite(a.difficulty))) return right / n;
+  const want = Math.min(n - 0.5, Math.max(0.5, right));
+  let lo = 200, hi = 2400;
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2;
+    if (attempts.reduce((s, a) => s + expectedScore(mid, a.difficulty), 0) < want) lo = mid;
+    else hi = mid;
+  }
+  return expectedScore((lo + hi) / 2, EXAM_LEVEL);
+}
+var GENERAL_WINDOW = 120;
+var SKILL_WINDOW = 40;
+var GENERAL_SD = 250;
+var SKILL_SD = 80;
+var INFO = 76e-7;
+function fit(answers, mean, sd) {
+  let r = mean;
+  for (let i = 0; i < 12; i++) {
+    let g = -(r - mean) / sd ** 2, h = -1 / sd ** 2;
+    for (const a of answers) {
+      const p = expectedScore(r, a.difficulty);
+      g += C * ((a.correct ? 1 : 0) - p);
+      h -= C * C * p * (1 - p);
+    }
+    const step2 = Math.max(-300, Math.min(300, g / h));
+    r = Math.min(1900, Math.max(700, r - step2));
+    if (Math.abs(step2) < 0.5) break;
+  }
+  return r;
+}
+function levelsOf(answers, score = null) {
+  const known = answers.filter((a) => Number.isFinite(a.difficulty));
+  const base = 1 / GENERAL_SD ** 2, extra = score?.rating != null ? score.weight * INFO : 0;
+  const mean = (base * START_RATING + extra * (score?.rating ?? 0)) / (base + extra);
+  const general = fit(known.slice(-GENERAL_WINDOW), mean, 1 / Math.sqrt(base + extra));
+  const memo = {};
+  return { n: known.length, general, of: (skill) => memo[skill] ??= fit(known.filter((a) => a.skill === skill).slice(-SKILL_WINDOW), general, SKILL_SD) };
+}
+function levelReport(L, target, skills) {
+  return {
+    measured: L.n >= 8 || L.score != null,
+    settled: L.n >= 40,
+    general: Math.round(L.general),
+    exam: EXAM_LEVEL,
+    target: scoreToRating(target, [EXAM_LEVEL]),
+    skills: Object.fromEntries(skills.map((k) => [k, Math.round(L.of(k))]))
+  };
+}
+function scoreToRating(score, difficulties) {
+  if (!difficulties.length) return null;
+  const want = Math.min(0.95, Math.max(0.05, score / 100));
+  let lo = 400, hi = 2200;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    const p = difficulties.reduce((s, d) => s + expectedScore(mid, d), 0) / difficulties.length;
+    if (p < want) lo = mid;
+    else hi = mid;
+  }
+  return Math.round((lo + hi) / 2);
+}
+
+// src/core/archive.js
+var DAY = 864e5;
+var FULL_RIGHT = 12;
+var FULL_RATE = 0.8;
+var FADE_AFTER = 14;
+var FADE_SPAN = 30;
+var FADE_MAX = 0.3;
+function legibility({ correct, rate, lastAt }, now = Date.now()) {
+  if (!correct) return { legible: 0, fading: false };
+  const idle = lastAt ? (now - Date.parse(lastAt)) / DAY - FADE_AFTER : 0;
+  const fade = FADE_MAX * Math.min(1, Math.max(0, idle / FADE_SPAN));
+  const known = Math.sqrt(Math.min(1, correct / FULL_RIGHT)) * Math.min(1, rate / FULL_RATE);
+  return { legible: Math.round(100 * known * (1 - fade)), fading: idle > 0 };
+}
+var REPEATS = 3;
+function linesOf(attempts) {
+  const items = /* @__PURE__ */ new Map();
+  for (const a of attempts) {
+    const x = items.get(a.itemId);
+    if (!x) items.set(a.itemId, { first: a.correct ? 3 : 2, again: 0 });
+    else if (a.correct) x.again++;
+  }
+  return [...items.values()].reduce((s, x) => s + x.first + 3 * Math.min(REPEATS, x.again), 0);
+}
+var FOUND_AT = 60;
+function foundPiece(list) {
+  for (let n = 5; n <= list.length; n += n < 40 ? 1 : 5) {
+    if (legibility({ correct: list.slice(0, n).filter((a) => a.correct).length, rate: examRate(list.slice(Math.max(0, n - 10), n)) }).legible >= FOUND_AT) return true;
+  }
+  return false;
+}
+
 // src/core/curriculum.js
 var EXAM = { totalQuestions: 80, pointPerCorrect: 1.25, minutes: 180 };
 var SECTIONS = {
@@ -77,35 +180,43 @@ function skillsOfSection(section) {
 // src/core/diagnosis.js
 var MIN_EVIDENCE = 5;
 var RECENT = 10;
+var GENERAL = 100;
 var measurable = (a) => a.firstAttempt && !a.hinted && !a.warmup;
 function skillStats(attempts) {
   const bySkill = {};
-  for (const a of attempts.filter(measurable)) (bySkill[a.skill] ??= []).push(a.correct);
+  for (const a of attempts.filter(measurable)) (bySkill[a.skill] ??= []).push(a);
   const stats = {};
   for (const [skill, list] of Object.entries(bySkill)) {
     const recent = list.slice(-RECENT);
-    const correct = list.filter(Boolean).length;
+    const correct = list.filter((a) => a.correct).length;
     stats[skill] = {
       n: list.length,
       correct,
-      accuracy: correct / list.length,
-      now: recent.filter(Boolean).length / recent.length,
+      accuracy: examRate(list.slice(-GENERAL)),
+      now: examRate(recent),
       enoughData: list.length >= MIN_EVIDENCE
     };
   }
   return stats;
 }
-function weakMap(attempts) {
-  return Object.entries(skillStats(attempts)).map(([skill, s]) => ({ skill, ...s })).sort((a, b) => b.enoughData - a.enoughData || a.now - b.now);
+function weakMap(attempts, now = Date.now()) {
+  const lists = {}, lastRight = {};
+  for (const a of attempts.filter(measurable)) (lists[a.skill] ??= []).push(a);
+  for (const a of attempts) if (a.correct) lastRight[a.skill] = a.at;
+  return Object.entries(skillStats(attempts)).map(([skill, s]) => ({ skill, ...s, ...legibility({ correct: s.correct, rate: s.now, lastAt: lastRight[skill] }, now), found: foundPiece(lists[skill]) })).sort((a, b) => b.enoughData - a.enoughData || a.now - b.now);
 }
 function repeatedError(attempts, skill, window = 6, threshold = 3) {
-  const recent = attempts.filter((a) => measurable(a) && a.skill === skill).slice(-window);
-  return recent.filter((a) => !a.correct).length >= threshold;
+  const wrong = attempts.filter((a) => measurable(a) && a.skill === skill).slice(-window).filter((a) => !a.correct);
+  if (wrong.length > threshold) return true;
+  const traps = wrong.map((a) => a.trap).filter(Boolean);
+  return wrong.length === threshold && new Set(traps).size < traps.length;
 }
 
 // src/core/select.js
-var WARMUP_OFFSET = -300;
-var PRACTICE_OFFSET = -150;
+var LADDER = [-200, 50];
+var PRACTICE_OFFSET = (LADDER[0] + LADDER[1]) / 2;
+var SPARE_OFFSET = -250;
+var rung = (i, count) => count < 2 ? PRACTICE_OFFSET : LADDER[0] + (LADDER[1] - LADDER[0]) * i / (count - 1);
 var DUE_WORD_BONUS = 0.5;
 var MAX_DUE_BONUS = 1;
 function pickItems({
@@ -116,14 +227,14 @@ function pickItems({
   dueLemmas = /* @__PURE__ */ new Set(),
   count = 5,
   mode = "practice",
-  warmup = 0
+  offset = (i) => rung(i, count)
 }) {
   const candidates = pool.filter(
     (it) => it.skill === skill && !seenIds.has(it.id) && it.use === mode && (mode === "measure" ? it.status === "core" : it.status === "core" || it.status === "beta")
   );
   const picked = [];
   for (let i = 0; i < count && candidates.length; i++) {
-    const target = userRating + (i < warmup ? WARMUP_OFFSET : PRACTICE_OFFSET);
+    const target = userRating + offset(i);
     let best = 0;
     let bestCost = Infinity;
     candidates.forEach((it, idx) => {
@@ -132,8 +243,14 @@ function pickItems({
     });
     picked.push(candidates.splice(best, 1)[0]);
   }
-  return picked;
+  return picked.sort((a, b) => a.difficulty - b.difficulty);
 }
+var spareItems = (opts, items) => pickItems({
+  ...opts,
+  seenIds: /* @__PURE__ */ new Set([...opts.seenIds ?? [], ...items.map((it) => it.id)]),
+  count: Math.floor(items.length / 2),
+  offset: () => SPARE_OFFSET
+});
 function cost(item, target, dueLemmas) {
   const due = (item.words ?? []).filter((w) => dueLemmas.has(w.lemma)).length;
   return Math.abs(item.difficulty - target) / 100 - Math.min(MAX_DUE_BONUS, due * DUE_WORD_BONUS);
@@ -189,15 +306,15 @@ function round1(x) {
 }
 
 // src/core/study.js
-var DAY = 864e5;
+var DAY2 = 864e5;
 var TR_OFFSET = 3 * 36e5;
-var dayOf = (iso) => Math.floor((Date.parse(iso) + TR_OFFSET) / DAY);
+var dayOf = (iso) => Math.floor((Date.parse(iso) + TR_OFFSET) / DAY2);
 var REVIEW_DAYS = [1, 3, 7];
 function reviewState(history, now = Date.now()) {
   let stage = 0;
   for (const a of history.slice(1)) stage = a.correct ? stage + 1 : 0;
   if (stage >= REVIEW_DAYS.length) return { done: true, stage };
-  const due = Date.parse(history.at(-1).at) + REVIEW_DAYS[stage] * DAY;
+  const due = Date.parse(history.at(-1).at) + REVIEW_DAYS[stage] * DAY2;
   return { done: false, stage, due: new Date(due).toISOString(), isDue: due <= now };
 }
 var wantsFresh = (state) => !state.done && state.stage === REVIEW_DAYS.length - 1;
@@ -213,21 +330,34 @@ function reviewQueue(attempts, now = Date.now()) {
   return out;
 }
 function freshFor({ skill, trap, difficulty }, pool, taken = /* @__PURE__ */ new Set()) {
-  const fit = pool.filter((it) => it.skill === skill && !taken.has(it.id) && (!trap || it.options.some((o) => o.trap === trap)));
-  return fit.sort((a, b) => Math.abs(a.difficulty - difficulty) - Math.abs(b.difficulty - difficulty))[0] ?? null;
+  const fit2 = pool.filter((it) => it.skill === skill && !taken.has(it.id) && (!trap || it.options.some((o) => o.trap === trap)));
+  return fit2.sort((a, b) => Math.abs(a.difficulty - difficulty) - Math.abs(b.difficulty - difficulty))[0] ?? null;
 }
 function habit(attempts, weeklyMinutes, now = Date.now()) {
   const days = new Set(attempts.map((a) => dayOf(a.at)));
   const today = dayOf(new Date(now).toISOString());
   let d = days.has(today) ? today : today - 1;
   let streak = 0;
-  while (days.has(d)) {
-    streak++;
-    d--;
+  let rest = null;
+  const rests = /* @__PURE__ */ new Set();
+  for (; ; ) {
+    if (days.has(d)) {
+      streak++;
+      d--;
+    } else if (days.has(d - 1) && (rest == null || rest - d >= 7)) {
+      rest = d;
+      rests.add(d);
+      d--;
+    } else break;
   }
+  const monday = today - (today + 3) % 7;
+  const week = Array.from({ length: 7 }, (_, i) => monday + i).map((x) => days.has(x) ? "done" : x === today ? "today" : x > today ? "next" : rests.has(x) ? "rest" : "miss");
   const msSince = (from) => attempts.filter((a) => dayOf(a.at) >= from && a.ms > 0).reduce((s, a) => s + a.ms, 0);
   return {
     streak,
+    week,
+    restLeft: ![...rests].some((x) => today - x < 7),
+    // bu hafta dinlenme hakkı duruyor mu
     activeToday: days.has(today),
     todayMinutes: Math.round(msSince(today) / 6e4),
     streakMinutes: streak ? Math.round(msSince(d + 1) / 6e4) : 0,
@@ -239,7 +369,7 @@ var PLAN_MAX_WEEKS = 12;
 var STUDY_SPLIT = { focus: 0.65, vocab: 0.2, review: 0.15 };
 function examPlan({ examDate, weeklyMinutes, perSection, formsLeft = [], now = Date.now() }) {
   if (!examDate || !weeklyMinutes) return null;
-  const daysLeft = Math.ceil((Date.parse(examDate) - now) / DAY);
+  const daysLeft = Math.ceil((Date.parse(examDate) - now) / DAY2);
   if (!(daysLeft > 0)) return null;
   const weeks = Math.max(1, Math.ceil(daysLeft / 7));
   const prio = new Map(perSection.map((r) => [r.section, r.measured ? Math.max(0, r.targetCorrect - r.currentCorrect) : r.count]));
@@ -254,7 +384,7 @@ function examPlan({ examDate, weeklyMinutes, perSection, formsLeft = [], now = D
     const minutes = Math.round(weeklyMinutes * (fromEnd === 1 ? 0.6 : 1));
     out.push({
       week: w + 1,
-      start: new Date(now + w * 7 * DAY).toISOString().slice(0, 10),
+      start: new Date(now + w * 7 * DAY2).toISOString().slice(0, 10),
       focus: fromEnd === 1 ? [] : focus.map((s) => ({ section: s, label: SECTIONS[s].label, unmeasured: !perSection.find((r) => r.section === s)?.measured })),
       mock: mock ? forms.shift() ?? "review" : null,
       minutes,
@@ -268,11 +398,8 @@ var SECTION_RECENT = 20;
 function studyPlan(profile, attempts, formsLeft = [], now = Date.now()) {
   if (profile.target_score == null) return { plan: null, examPlan: null, focus: [], daysLeft: null };
   const bySection = {};
-  for (const a of attempts.filter(measurable)) (bySection[a.section] ??= []).push(a.correct);
-  const accuracy = Object.fromEntries(Object.entries(bySection).filter(([, l]) => l.length >= MIN_EVIDENCE).map(([k, l]) => {
-    const r = l.slice(-SECTION_RECENT);
-    return [k, r.filter(Boolean).length / r.length];
-  }));
+  for (const a of attempts.filter(measurable)) (bySection[a.section] ??= []).push(a);
+  const accuracy = Object.fromEntries(Object.entries(bySection).filter(([, l]) => l.length >= MIN_EVIDENCE).map(([k, l]) => [k, examRate(l.slice(-SECTION_RECENT))]));
   const plan = planToTarget(profile.target_score, accuracy);
   const exam = examPlan({ examDate: profile.exam_date, weeklyMinutes: profile.weekly_minutes, perSection: plan.perSection, formsLeft, now });
   return { plan, examPlan: exam, focus: (exam?.rows[0]?.focus ?? []).map((f) => f.section), daysLeft: exam?.daysLeft ?? null };
@@ -294,7 +421,7 @@ var STALE_SPAN = 30;
 var STALE_WEIGHT = 0.15;
 var COVER_EVERY = 6;
 var FINAL_DAYS = 7;
-var DAY2 = 864e5;
+var DAY3 = 864e5;
 function weight(skill) {
   const { section } = SKILLS[skill];
   return SECTIONS[section].count / skillsOfSection(section).length;
@@ -331,13 +458,13 @@ function nextStep({ attempts, lastSkills = [], briefsSeen = /* @__PURE__ */ new 
   const ready = (s) => SKILLS[s].prereqs.every((p) => stats[p]?.enoughData);
   const priority = (s) => {
     const e = estimate(s);
-    const idle = lastAt[s] ? (now - lastAt[s]) / DAY2 - STALE_AFTER : 0;
+    const idle = lastAt[s] ? (now - lastAt[s]) / DAY3 - STALE_AFTER : 0;
     const stale = STALE_WEIGHT * Math.min(1, Math.max(0, idle / STALE_SPAN));
     return weight(s) * (1 - e.rate + UNSURE_WEIGHT * e.doubt + stale) * (!stats[s]?.enoughData && !ready(s) ? NOT_READY : 1) * (focus.includes(SKILLS[s].section) ? PLAN_FOCUS : 1) * (lastSkills.slice(1, 3).includes(s) ? RECENT_RUN : 1);
   };
   const answered = attempts.filter(measurable).length;
   if (!finalWeek && Math.floor(answered / 5) % COVER_EVERY === COVER_EVERY - 1) {
-    const age = (s) => (!stats[s]?.enoughData ? 1e6 : lastAt[s] ? (now - lastAt[s]) / DAY2 : 0) + weight(s) / 100 - (ready(s) ? 0 : 1);
+    const age = (s) => (!stats[s]?.enoughData ? 1e6 : lastAt[s] ? (now - lastAt[s]) / DAY3 : 0) + weight(s) / 100 - (ready(s) ? 0 : 1);
     const cover = pool.reduce((x, y) => age(y) > age(x) ? y : x);
     if (!stats[cover]?.enoughData) return step(cover, stats, briefsSeen, `${label(cover)} konusunda seni henüz tanımıyoruz; kısa bir yoklama yapalım.`);
     if (age(cover) > STALE_AFTER) return step(cover, stats, briefsSeen, `${label(cover)} konusuna ${Math.floor(age(cover))} gündür bakmadık; unutmamak için kısa bir tekrar.`);
@@ -349,25 +476,24 @@ function nextStep({ attempts, lastSkills = [], briefsSeen = /* @__PURE__ */ new 
   }
   const pct = Math.round(stats[best].now * 100);
   const why = finalWeek ? "sınav haftasında yeni konu açmıyoruz, en çok puan bırakabileceğin bildik konu bu." : "sınavda en çok puan kazandıracak konulardan biri bu.";
-  return step(best, stats, briefsSeen, `Bugün ${label(best)} çalışıyoruz: son cevaplarında başarın %${pct} ve ${why}${planned}`);
+  return step(best, stats, briefsSeen, `Bugün ${label(best)} çalışıyoruz: sınav düzeyinde başarın yaklaşık %${pct} ve ${why}${planned}`);
 }
 function estimator(attempts) {
   const own = {}, section = {};
   let all = { n: 0, ok: 0 };
-  const add = (o, k, ok) => {
+  const add = (o, k, n, ok) => {
     const x = o[k] ??= { n: 0, ok: 0 };
-    x.n++;
+    x.n += n;
     x.ok += ok;
   };
   const bySkill = {};
-  for (const a of attempts.filter(measurable)) (bySkill[a.skill] ??= []).push(a.correct);
+  for (const a of attempts.filter(measurable)) (bySkill[a.skill] ??= []).push(a);
   for (const [skill, list] of Object.entries(bySkill)) {
-    for (const c of list.slice(-RECENT)) {
-      add(own, skill, +c);
-      add(section, SKILLS[skill].section, +c);
-      all.n++;
-      all.ok += +c;
-    }
+    const recent = list.slice(-RECENT), n = recent.length, ok = n * examRate(recent);
+    add(own, skill, n, ok);
+    add(section, SKILLS[skill].section, n, ok);
+    all.n += n;
+    all.ok += ok;
   }
   const pull = (x, prior) => ((x?.ok ?? 0) + PRIOR_N * prior) / ((x?.n ?? 0) + PRIOR_N);
   const general = pull(all, PRIOR_RATE);
@@ -491,6 +617,10 @@ var itemsOf = ({ pack, local }) => new Map([...pack.items, ...Object.values(loca
 var historyOf = ({ pack, local }) => [...pack.attempts, ...local.attempts];
 var practiceOf = (s) => historyOf(s).filter((a) => a.mode === "practice");
 var planOf = (s) => studyPlan(s.pack.me.profile, historyOf(s), (s.pack.report.forms ?? []).filter((f) => !s.pack.report.miniTests?.some((m) => m.form === f)), s.now);
+var levelOf = ({ pack, local }) => ({
+  ...levelsOf([...pack.levelAnswers, ...local.attempts.filter((a) => a.firstAttempt && !a.hinted)], pack.levelScore),
+  score: pack.levelScore
+});
 var seenOf = ({ pack, local }) => /* @__PURE__ */ new Set([...pack.seen, ...local.attempts.map((a) => a.itemId)]);
 function wordsOf({ pack, local, now }) {
   const base = local.words ?? pack.words;
@@ -579,11 +709,12 @@ function next(s, q) {
   const seenIds = seenOf(s);
   const pool = [...itemsOf(s).values()];
   const explainAtEnd = prefs.explain_pref === "end";
+  const L = levelOf(s);
   const trap = q.get("trap");
   if (trap) {
-    const items2 = pool.filter((it) => !seenIds.has(it.id) && it.options.some((o) => o.trap === trap)).sort((a, b) => Math.abs(a.difficulty - pack.ratings[a.skill] - PRACTICE_OFFSET) - Math.abs(b.difficulty - pack.ratings[b.skill] - PRACTICE_OFFSET)).slice(0, block);
+    const items2 = pool.filter((it) => !seenIds.has(it.id) && it.options.some((o) => o.trap === trap)).sort((a, b) => Math.abs(a.difficulty - L.of(a.skill) - PRACTICE_OFFSET) - Math.abs(b.difficulty - L.of(b.skill) - PRACTICE_OFFSET)).slice(0, block).sort((a, b) => a.difficulty - b.difficulty);
     if (!items2.length) return { exhausted: true, offline: true };
-    return { step: { phase: "practice", skill: items2[0].skill, skillLabel: `Tuzak: ${TRAPS[trap]}`, reason: TRAP_TIPS[trap] }, items: items2, warmup: 0, explainAtEnd };
+    return { step: { phase: "practice", skill: items2[0].skill, skillLabel: `Tuzak: ${TRAPS[trap]}`, reason: TRAP_TIPS[trap] }, items: items2, explainAtEnd };
   }
   const chosen = q.get("skill");
   const skills = Object.keys(SKILLS).filter((k) => (!chosen || k === chosen) && pool.some((it) => it.skill === k && !seenIds.has(it.id)));
@@ -600,22 +731,23 @@ function next(s, q) {
   }
   const asked = Number(q.get("size"));
   const dueLemmas = new Set(dueWords(wordsOf(s)).map((w) => w.lemma));
-  const items = pickItems({
+  const query = {
     pool,
     skill: step2.skill,
-    userRating: pack.ratings[step2.skill],
+    userRating: L.of(step2.skill),
     seenIds,
     dueLemmas,
     count: asked >= 3 && asked <= 10 ? asked : block
-  });
-  return { ...out, items, warmup: 0, explainAtEnd };
+  };
+  const items = pickItems(query);
+  return { ...out, items, spare: spareItems(query, items), explainAtEnd };
 }
 var dueWords = (d) => d.words.filter((w) => w.isDue);
 var ROUTES = {
   "GET /api/me": (s) => {
     const d = wordsOf(s);
     const due = dueWords(d);
-    return { ...s.pack.me, habit: habit(historyOf(s), s.pack.me.profile.weekly_minutes, s.now), dueWords: due.length, dueGroups: new Set(due.map((w) => w.groupId)).size, deckSize: d.words.length };
+    return { ...s.pack.me, habit: habit(historyOf(s), s.pack.me.profile.weekly_minutes, s.now), lines: Math.max(s.pack.me.lines ?? 0, linesOf(historyOf(s))), dueWords: due.length, dueGroups: new Set(due.map((w) => w.groupId)).size, deckSize: d.words.length };
   },
   // Tuzak ve haftalık özet paketin alındığı andaki halidir; plan, seri, tekrar ve konu haritası güncel hesaplanır.
   "GET /api/report": (s) => {
@@ -626,7 +758,8 @@ var ROUTES = {
       ...s.pack.report,
       ...plan && { plan, examPlan: examPlan2 },
       answered: attempts.length,
-      weak: weakMap(attempts).map((w) => ({ ...w, label: SKILLS[w.skill]?.label ?? w.skill })),
+      levels: levelReport(levelOf(s), s.pack.me.profile.target_score, Object.keys(SKILLS)),
+      weak: weakMap(attempts, s.now).map((w) => ({ ...w, label: SKILLS[w.skill]?.label ?? w.skill })),
       habit: habit(attempts, s.pack.me.profile.weekly_minutes, s.now),
       review: { due: queue.filter((q) => q.isDue).length, waiting: queue.filter((q) => !q.done && !q.isDue).length, done: queue.filter((q) => q.done).length }
     };
@@ -659,6 +792,7 @@ var ROUTES = {
     const firstAttempt = !seenOf(s).has(it.id);
     s.local.attempts.push({
       itemId: it.id,
+      difficulty: it.difficulty,
       skill: it.skill,
       section: SKILLS[it.skill].section,
       correct,

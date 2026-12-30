@@ -23,39 +23,37 @@ permalink: /projects/mfdil/
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
-/* Kavram: ÖSYM optik cevap kâğıdı. Yapı (çizgi, etiket, baloncuk kenarı) form pembesiyle basılır,
-   kullanıcının izi (dolu baloncuk, ana buton, metin) kurşun grafitidir. Doğru yeşil, yanlış öğretmen kırmızısı. */
+/* Kavram: Silinen Arşiv. Okunan yazı mürekkep laciverti, unutulan yazı soluk. Optik formun baloncuğu işaret olarak kalır:
+   kullanıcının izi dolu baloncuktur. Doğru yeşil, yanlış kırmızı. */
 :root{
-  --paper:#F6F7F5;--sheet:#FFFFFF;--tint:#FBEFF1;--ink:#24262B;--ink-2:#5B5F68;--ink-3:#686D76;
-  --form:#C9506A;--form-text:#B43F59;--form-line:#EBC3CC;--form-soft:#F7E3E7;
-  --lead:#24262B;--lead-ink:#FFFFFF;
+  --paper:#F3F5F8;--sheet:#FFFFFF;--tint:#E9EDF5;--ink:#1B2233;--ink-2:#4F586B;--ink-3:#646D80;
+  --form:#C9506A;--form-text:#B43F59;--form-line:#DCE1EA;--form-soft:#E9EDF5;
+  --lead:#22315C;--lead-ink:#FFFFFF;
   --good:#1F7A52;--good-soft:#E4F2EA;--bad:#B42330;--bad-soft:#FBE6E7;--warn:#8A5300;--warn-soft:#FBEFD9;
   --r-subject:#2F5FA8;--r-verb:#B4531F;--r-complement:#5B5F68;--r-conjunction:#7B4BB8;--r-relative:#1F7A52;--r-adverbial:#9C6A00;
   --shadow:none;
-  --r-sheet:4px;--r-in:4px;
+  --r-sheet:18px;--r-in:12px;
   --display:"Bricolage Grotesque",system-ui,sans-serif;--ui:"IBM Plex Sans",system-ui,sans-serif;
   --label:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;--read:Literata,Georgia,serif;
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15 0 0 0 0 0.12 0 0 0 0 0.13 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --paper:#16171A;--sheet:#1E2024;--tint:#2A1F23;--ink:#ECEDEF;--ink-2:#B3B6BD;--ink-3:#9A9EA6;
-  --form:#E68BA0;--form-text:#EE9DB0;--form-line:#4A3138;--form-soft:#33242A;
-  --lead:#ECEDEF;--lead-ink:#16171A;
+  --paper:#11151F;--sheet:#1A2030;--tint:#232B3F;--ink:#E9ECF4;--ink-2:#B2B9C9;--ink-3:#969EB1;
+  --form:#E68BA0;--form-text:#EE9DB0;--form-line:#2E374C;--form-soft:#252D41;
+  --lead:#C9D4F5;--lead-ink:#141A2A;
   --good:#5CC994;--good-soft:rgba(92,201,148,.12);--bad:#F07A80;--bad-soft:rgba(240,122,128,.13);--warn:#E3B05A;--warn-soft:rgba(227,176,90,.13);
   --r-subject:#8DB4F0;--r-verb:#F2A273;--r-complement:#B3B6BD;--r-conjunction:#C3A6F2;--r-relative:#5CC994;--r-adverbial:#E3B05A;
   --shadow:none;color-scheme:dark;
-  --grain:none;
 }}
 :root[data-theme=dark]{
-  --paper:#16171A;--sheet:#1E2024;--tint:#2A1F23;--ink:#ECEDEF;--ink-2:#B3B6BD;--ink-3:#9A9EA6;
-  --form:#E68BA0;--form-text:#EE9DB0;--form-line:#4A3138;--form-soft:#33242A;--lead:#ECEDEF;--lead-ink:#16171A;
+  --paper:#11151F;--sheet:#1A2030;--tint:#232B3F;--ink:#E9ECF4;--ink-2:#B2B9C9;--ink-3:#969EB1;
+  --form:#E68BA0;--form-text:#EE9DB0;--form-line:#2E374C;--form-soft:#252D41;--lead:#C9D4F5;--lead-ink:#141A2A;
   --good:#5CC994;--good-soft:rgba(92,201,148,.12);--bad:#F07A80;--bad-soft:rgba(240,122,128,.13);--warn:#E3B05A;--warn-soft:rgba(227,176,90,.13);
-  --shadow:none;color-scheme:dark;--grain:none;
+  --shadow:none;color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:16px/1.55 var(--ui);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--ui);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
 main{flex:1;padding:28px 0 80px}
 a{color:inherit}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -93,10 +91,6 @@ nav .count{display:inline-grid;place-items:center;min-width:18px;height:18px;pad
 .daily .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
 .daily b{color:var(--ink)}.daily .ok{color:var(--good)}
 @media (max-width:640px){.streak{order:1;padding:6px 0 7px 10px}.streak .tm{display:none}}
-@media (max-width:640px){header{position:static}header .wrap{height:auto;flex-wrap:wrap;padding-top:10px;gap:4px}nav{margin:0 -10px;width:calc(100% + 20px);padding-bottom:4px;flex-wrap:wrap;overflow:visible}nav button{padding:7px 9px;font-size:14.5px}
-  /* Hesap ve Çıkış logonun yanına çıkar, dört ana bölüm alt satırda tek sıra kalır. */
-  nav:not([hidden]){display:contents}nav [data-go=account]{margin-left:auto}nav [data-go=account],#logout{order:1}
-  header .wrap:has(nav:not([hidden]))::after{content:'';order:2;flex-basis:100%}nav [data-go]:not([data-go=account]){order:3}nav [data-go=dash]{margin-left:-9px}}
 
 /* okuma kütüphanesi */
 .lib-filters{display:grid;gap:10px;margin:0 0 22px}
@@ -157,9 +151,6 @@ h3{font:600 16px/1.3 var(--ui);margin:0 0 8px}
 
 
 /* optik formun kenarındaki zamanlama işaretleri */
-.marks{position:relative;padding-left:40px!important}
-.marks::before{content:"";position:absolute;left:12px;top:20px;bottom:20px;width:8px;background:repeating-linear-gradient(to bottom,var(--lead) 0 4px,transparent 4px 15px);opacity:.85}
-@media (max-width:520px){.marks{padding-left:30px!important}.marks::before{left:9px;width:6px}}
 
 /* butonlar: ana eylem kurşun grafit */
 .btn{border:1.5px solid var(--lead);border-radius:var(--r-in);padding:10px 18px;font-weight:600;background:var(--lead);color:var(--lead-ink);transition:transform .12s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
@@ -220,7 +211,7 @@ td.over{color:var(--bad);font-weight:600}
 .qmeta{display:flex;flex-direction:column;gap:2px}
 .passage{font:18px/1.75 var(--read);padding:22px 24px;margin:0 0 18px;max-width:70ch;background:var(--sheet);border:1px solid var(--form-line);border-left:3px solid var(--form);border-radius:4px var(--r-sheet) var(--r-sheet) 4px}
 .passage p{margin:0}
-.passage,.stem,.rtext .body{text-align:justify}.rtext .body{hyphens:auto;-webkit-hyphens:auto}
+.rtext .body{hyphens:auto;-webkit-hyphens:auto}
 .passage>p:first-child{white-space:pre-line}
 .stem{font:19px/1.6 var(--read);margin:0 0 16px;max-width:68ch}
 .gap{display:inline-block;width:3.4em;height:1em;border-bottom:1.5px solid currentColor;vertical-align:-.12em;margin:0 .1em}
@@ -302,7 +293,6 @@ td.over{color:var(--bad);font-weight:600}
 .cols>.sheet{background:none;border:0;border-radius:0}
 .cols>.field{padding:0}
 .cols>.field>.label::before{counter-increment:f;content:counter(f);flex:none;display:inline-grid;place-items:center;width:24px;height:18px;border-radius:50%;border:1.5px solid var(--form);font:600 11px/1 var(--label);color:var(--form-text)}
-#d-vocab{grid-column:1/-1}
 @media (max-width:820px){.cols{grid-template-columns:1fr}}
 
 /* imza: 80 baloncuklu cevap kâğıdı */
@@ -451,7 +441,188 @@ details.rev .body{padding:4px 0 18px}
 footer{border-top:1px solid var(--form-line);padding:20px 0 30px;font-size:14px;color:var(--ink-2)}
 footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
 footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-line);text-underline-offset:3px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--lead);color:var(--lead-ink);padding:10px 16px;border-radius:var(--r-in);font-size:14.5px;z-index:40;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(22px + var(--tabs,0px));transform:translateX(-50%);background:var(--lead);color:var(--lead-ink);padding:10px 16px;border-radius:var(--r-in);font-size:14.5px;z-index:40;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+
+/* ---------- Silinen Arşiv görünümü ---------- */
+.index{border-radius:var(--r-sheet);border-color:transparent}
+.lv{padding:22px 22px 6px;border-bottom:1px solid var(--form-line)}.lv h2{display:flex;align-items:center;gap:10px}.lv p{margin:0 0 14px}
+.lvbar{position:relative;height:10px;border-radius:5px;background:var(--form-soft);margin:22px 0 16px}
+.lvbar i{position:absolute}.lvbar .climb{top:0;bottom:0;border-radius:5px;background:var(--lead);opacity:.35}
+.lvbar .tick{top:-6px;bottom:-6px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink-3)}.lvbar .goal{background:var(--form)}
+.lvbar .me{top:50%;width:26px;height:19px;margin:-9.5px 0 0 -13px;border-radius:50%;background:var(--lead);border:3px solid var(--sheet)}
+.lvkey{list-style:none;margin:0 0 14px;padding:0;font-size:14px;color:var(--ink-2)}.lvkey li{display:flex;align-items:center;gap:9px;padding:2px 0}.lvkey li>span{margin:0 -5px}
+.lvkey i{flex:none;width:14px;height:8px;border-radius:4px;background:var(--lead);opacity:.35}.lvkey .tick{width:3px;height:14px;margin:0 6px 0 5px;opacity:1;background:var(--ink-3)}.lvkey .goal{background:var(--form)}
+.strip.stairs{align-items:flex-end;min-height:40px}.strip.stairs i{border-radius:4px}
+.moved{font-size:17px;margin:0 0 16px}.eased{margin:14px 0 0}
+.letter{background:var(--sheet);border-radius:var(--r-sheet);padding:16px 20px;margin:0 0 20px}.letter .faded{font-size:15px;line-height:1.7}
+@media (hover:none) and (pointer:coarse){.keys,kbd{display:none}}
+header{border-bottom:0}
+nav svg,.acct svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button{display:inline-flex;align-items:center;gap:7px;border-radius:10px;min-height:40px}
+nav button[aria-current=page]{box-shadow:none;border-radius:10px;background:var(--sheet);color:var(--ink)}
+nav svg{width:18px;height:18px}
+.acct{flex:none;order:9;width:44px;height:44px;border:0;border-radius:50%;background:var(--form-soft);display:grid;place-items:center}
+.acct:hover,.acct[aria-current=page]{background:var(--lead);color:var(--lead-ink)}
+.streak{border-left:0}.streak .bar{border-radius:2px}
+.label{color:var(--ink-2)}
+.sheet{border-color:transparent}
+.field>.label::after{display:none}
+.field{padding:22px 24px 24px}
+.btn{min-height:44px;border-radius:12px;padding:10px 20px;justify-content:center}
+.btn:hover:not(:disabled){box-shadow:none;filter:brightness(1.15)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.ghost{border-color:var(--form-line);background:var(--sheet)}.btn.ghost:hover:not(:disabled){filter:none;border-color:var(--ink-3)}
+.btn.big{min-height:56px;padding:14px 36px;font-size:18px}
+.opt{border-radius:14px;padding:14px 16px;min-height:56px}
+.passage{border:0;border-radius:var(--r-sheet)}
+.mark{border:0;border-radius:var(--r-sheet);padding:18px 20px}.mark:not(.no){background:var(--good-soft)}.mark.no{background:var(--bad-soft)}
+.strip i{height:6px;border-radius:3px}
+.qno{color:var(--ink);font-size:32px}
+.dash-top{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;margin-bottom:32px;align-items:start}
+.today{padding:8px 0 0;border:0}
+.today h1{font-size:clamp(38px,6vw,60px)}
+.today .why{font-size:18px}
+.route{list-style:none;margin:24px 0 26px;padding:0;position:relative}
+.route li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:11px 0;font-weight:600;font-size:17px;position:relative}
+.route li+li::before{content:"";position:absolute;left:16px;top:-9px;height:19px;border-left:2px solid var(--form-line)}
+.route .bub{--s:34px;font-size:15px}
+.route li.done{color:var(--ink-2);font-weight:500}.route .small{font-weight:400}
+#d-ledger .weekbox{padding:22px 22px 8px}#d-ledger h2{font:700 24px/1.1 var(--display)}
+.days{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0 12px;padding:0;text-align:center;font-size:13px;color:var(--ink-2)}
+.days .bub{--s:32px;margin:0 auto 5px;max-width:100%}
+.days .next .bub,.days .miss .bub{border-color:var(--form-line)}.days .rest .bub{border-style:dashed;border-color:var(--ink-3);color:var(--ink-2)}
+.days .today{padding:0;font-weight:700;color:var(--ink)}
+#d-ledger .ledger{border-top:1px solid var(--form-line)}#d-ledger .ledger div{padding:14px 22px}
+.archcard{display:grid;grid-template-columns:auto 1fr auto;gap:14px 28px;align-items:center;background:var(--lead);color:#fff;border-radius:22px;padding:22px 26px;margin-bottom:28px;--ink:#fff;--ink-2:#C8D1EA;--form-line:rgba(255,255,255,.28)}
+:root[data-theme=dark] .archcard{background:#26355F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .archcard{background:#26355F}}
+.archcard h2{font:700 24px/1.15 var(--display);margin:0 0 4px}
+.archcard .btn{background:#fff;color:#1B2233;border-color:#fff}
+.shelf{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;justify-content:center}
+.art{position:relative;display:inline-block;width:30px;height:30px}
+.art svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.art .ghosted{opacity:.25}
+#d-fading h2{margin-bottom:12px}
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 28px}
+.hub button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--sheet);border:1.5px solid transparent;border-radius:16px;padding:16px 18px;transition:border-color .2s}
+.hub button:hover{border-color:var(--ink-3)}.hub b{font-size:17px}.hub span{font-size:14px;color:var(--ink-2)}
+.arch-top{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px;margin-bottom:12px}
+.arch-top .sheet{padding:18px 20px}.arch-top .sheet>span{display:block;font-size:14px}
+.huge{display:block;font:700 36px/1.1 var(--display);letter-spacing:-.03em}.huge small{font-size:.55em;color:var(--ink-3)}
+.pieces{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:20px 12px;margin:14px 0 14px;padding:0}
+.pieces li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;font-size:15px;line-height:1.3}
+.pieces .art{width:56px;height:56px;margin-bottom:6px;color:var(--lead)}.pieces .art svg{stroke-width:1.2}
+.pieces .done .art{color:var(--form-text)}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:start}
+.seals{display:grid;gap:10px}
+.file{background:var(--sheet);border-radius:14px}
+.file summary{display:flex;gap:14px;align-items:center;padding:13px 18px;cursor:pointer;list-style:none;min-height:60px}
+.file summary::-webkit-details-marker{display:none}
+.fno{width:1.6em;color:var(--ink-3);font-weight:600}.ft{flex:1;min-width:0;display:flex;flex-direction:column}.ft b{font:600 18px/1.3 var(--read)}
+.fp{font:700 18px/1 var(--display)}.fading{color:var(--warn);font-weight:600}
+.fb{padding:2px 18px 18px}
+.faded{font:18px/1.85 var(--read);margin:0;max-width:62ch}
+.gone{display:inline-block;height:.62em;border-radius:3px;background:var(--form-line);vertical-align:.02em;opacity:.8}
+.faded .new{font-weight:600;color:var(--form-text);animation:inkin 1.1s ease-out both}
+@keyframes inkin{from{opacity:0;filter:blur(5px)}}
+.restored{margin-bottom:16px}.restored .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.restored .top b{font:700 22px/1 var(--display);white-space:nowrap}
+.foundbox{display:flex;gap:18px;align-items:center;padding:18px 22px;margin-bottom:12px}.foundbox p{margin:2px 0 0}.foundbox b{font-size:18px}
+.foundbox .art{flex:none;width:58px;height:58px;color:var(--form-text)}
+.inkwall{background:var(--sheet);border-radius:var(--r-sheet);padding:18px 22px;margin:0 0 8px;font:600 18px/1.8 var(--read);display:flex;flex-wrap:wrap;gap:0 16px}
+.howto{margin:0 0 20px}.howto summary{cursor:pointer;padding:8px 0;font-weight:600}.howto .lede{font-size:16px;margin:6px 0 0}
+.cols{gap:16px;margin-top:16px}.cols>.sheet{background:var(--sheet);border-radius:var(--r-sheet)}.cols>.field{padding:22px 24px 24px}.cols>.field>.label{font:600 19px/1.2 var(--ui);color:var(--ink)}.cols>.field>.label::before{display:none}
+.daily{border-bottom:0}.daily .wrap{max-width:780px}
+@media (max-width:900px){.hub{grid-template-columns:repeat(2,1fr)}.archcard{grid-template-columns:1fr auto}.shelf{grid-column:1/-1;grid-row:2;justify-content:flex-start}}
+@media (max-width:820px){
+  .dash-top{grid-template-columns:1fr;gap:26px}.files{grid-template-columns:1fr}
+  /* Telefonda sekmeler başparmağın altında. backdrop-filter sabit konumu üst bara bağlardı, bu yüzden kapalı. */
+  header{position:static;backdrop-filter:none;background:none}header .wrap{gap:8px}
+  body.app{--tabs:66px;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .streak{margin-left:auto}
+  nav:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--sheet);border-top:1px solid var(--form-line)}
+  nav button{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;font-size:12.5px}
+  nav svg{width:23px;height:23px}
+  nav button[aria-current=page]{background:var(--form-soft);color:var(--lead)}
+  nav .count{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+  main{padding-top:14px}.exambar{top:0;margin-top:-14px}
+}
+@media (max-width:560px){
+  h1{font-size:34px}.arch-top{grid-template-columns:1fr 1fr}.arch-top .sheet:last-child{grid-column:1/-1}
+  .pieces{grid-template-columns:repeat(2,1fr)}.hub button{padding:14px}.archcard{grid-template-columns:1fr;padding:20px}.archcard .btn{width:100%}
+  .btn.big{width:100%}.field{padding:18px 18px 20px}.cols>.field{padding:18px 18px 20px}
+  .brand small{display:none}.streak .sl,.streak .td{display:none}
+}
+/* ---------- arşiv odası: çizimler, kâğıt, ödül anları ---------- */
+:root{--lamp:#F6C25B;--lamp-d:#C98E2F;--room:#22305F;--room-d:#18224A;--wood:#6E434C;--wood-l:#A06A60}
+.scene{position:relative;border-radius:26px;overflow:hidden;background:var(--room);line-height:0}
+.room{display:block;width:100%;height:auto}.room text{font-family:var(--display);font-weight:700}
+.room .bx{cursor:pointer}.room .bx:hover rect:first-child{stroke:#FFE9A8;stroke-width:2}
+.beam{animation:beam 7s ease-in-out infinite alternate}@keyframes beam{0%{opacity:.08}60%{opacity:.55}}
+.glow{animation:glow 4s ease-in-out infinite alternate}@keyframes glow{from{opacity:.82}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+#v-dash .dash-top{position:relative;margin-top:-64px;padding:0 28px;gap:20px}
+.today{background:var(--sheet);border-radius:22px;padding:28px 30px 28px}
+.today h1{font-size:clamp(34px,4.600vw,50px)}
+#d-ledger{border-radius:22px;margin-top:64px;overflow:hidden}
+.mk{width:44px;height:44px;flex:none;display:block}
+.route li{grid-template-columns:48px 1fr auto;padding:9px 0}.route li+li::before{left:22px;top:-7px;height:14px;border-left:2px dashed var(--form-line)}
+.route li .stp{position:relative;display:block;width:44px;height:44px}.route li.done .mk{filter:grayscale(1);opacity:.45}.route .tickd{position:absolute;right:-5px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:var(--good);color:var(--sheet);display:grid;place-items:center;font:700 13px/1 var(--ui)}
+.btn.big{background:var(--lamp);border-color:var(--lamp);color:#22253A;box-shadow:0 5px 0 var(--lamp-d);border-radius:16px;font-weight:700}
+.btn.big:hover:not(:disabled){box-shadow:0 5px 0 var(--lamp-d);filter:brightness(1.05)}.btn.big:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--lamp-d)}
+.actions:has(>.btn.big){row-gap:16px}
+.cab{background:var(--wood);border-radius:26px;padding:22px 22px 24px;margin:0 0 32px;color:#fff}
+.cab-h{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin:0 4px 16px}.cab-h h2{margin:0 0 2px;font:700 24px/1.15 var(--display);color:#fff}.cab-h p{margin:0;color:#F3DDD3}
+.cab .btn.ghost{background:#FFF6E0;border-color:#FFF6E0;color:#22253A}
+.vitrine{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.vitrine li{background:var(--room-d);border-radius:12px;padding:14px 8px 12px;text-align:center;line-height:1.3;box-shadow:inset 0 5px 0 rgba(0,0,0,.28);display:flex;flex-direction:column;align-items:center}
+.vitrine b{font-size:15px;color:#fff;font-weight:600}.vitrine span:last-child{font-size:13px;color:#BAC5E6}
+.vitrine .done{background:radial-gradient(circle at 50% 34%,#4C5FA0,#22305F 70%)}.vitrine .done span:last-child{color:#FFDf90}
+.art{width:64px;height:64px}.vitrine .art{width:76px;height:76px;margin-bottom:8px}
+.art svg{fill:initial;stroke:none}.art .ghosted{opacity:.2;filter:brightness(0) invert(.75)}
+.hub button{flex-direction:row;align-items:center;gap:14px;border-radius:18px;transition:transform .2s,border-color .2s}.hub button:hover{transform:translateY(-2px)}.hub button>span{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ink)}.hub button>span>span{color:var(--ink-2)}
+.arch-top{margin:-52px 24px 14px;position:relative}
+.paper,.restored,.letter,.inkwall,.file .fb{--paper-l:#E3D6B8;--ink:#22315C;--ink-2:#4F4A3E;--ink-3:#6A6352;--form-line:#DCCDA8;--form-text:#A83550;background:#FBF4E2;color:var(--ink)}
+.restored{position:relative;overflow:clip;border-radius:4px 34px 4px 4px;border:0;padding:26px 28px 24px;box-shadow:0 2px 0 #D9C79C,0 14px 30px -22px rgba(20,28,60,.7)}
+.restored::before,.letter::before{content:"";position:absolute;top:0;right:0;width:34px;height:34px;background:#D9C79C;border-radius:0 0 0 6px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.restored .top{padding-right:30px;border-bottom:1.5px solid var(--form-line);padding-bottom:10px;margin-bottom:12px}.restored .link{color:var(--ink)}
+.letter{position:relative;border-radius:4px 34px 4px 4px;padding:18px 24px}
+.head{display:block;font:600 13px/1.3 var(--label);color:var(--ink-3)}
+.damga{float:right;width:max-content;margin-left:auto;align-self:flex-end;justify-self:end;margin:4px 0 8px 14px;padding:7px 12px 6px;border:3px solid #B43F59;border-radius:6px;color:#B43F59;font:700 17px/1 var(--display);transform:rotate(-7deg);animation:stamp .45s cubic-bezier(.3,1.500,.6,1) .9s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-7deg) scale(2.400)}}
+.foundbox{position:relative;overflow:hidden;flex-direction:column;gap:4px;text-align:center;background:radial-gradient(circle at 50% 38%,#4C5FA0,#18224A 72%);color:#fff;border-radius:24px;padding:30px 24px 28px;margin-bottom:16px;isolation:isolate}
+.foundbox .art{width:132px;height:132px;margin-bottom:10px;animation:drop .7s cubic-bezier(.3,1.400,.5,1) both}.foundbox b{font:700 26px/1.15 var(--display)}.foundbox p{margin:4px 0 0;color:#D5DDF4}
+@keyframes drop{from{opacity:0;transform:translateY(-46px) scale(.5) rotate(-14deg)}}
+.rays{position:absolute;z-index:-1;left:50%;top:94px;width:680px;height:680px;margin:-340px;background:repeating-conic-gradient(rgba(255,225,150,.17) 0 9deg,transparent 9deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 50s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.idcard{width:min(300px,100%);margin:0 auto 14px;background:#FBF4E2;color:#22315C;border-radius:14px;padding:0 0 14px;text-align:left;line-height:1.3;overflow:hidden;animation:drop .7s cubic-bezier(.3,1.400,.5,1) both}
+.idcard header,.idcard .bar{display:block;background:#C9506A;color:#fff;padding:9px 16px;font:600 14px/1.2 var(--label)}.idcard .in{display:grid;grid-template-columns:70px 1fr;gap:14px;padding:14px 16px 0;align-items:center}.idcard svg{width:70px;height:82px;border-radius:6px;background:#22305F}.idcard .in b{font-size:22px}.idcard .in small{display:block;font-size:14px;color:#4F4A3E}
+.file{overflow:hidden;border-radius:16px}.file summary{padding:12px 18px 12px 14px}.thumb{width:44px;height:55px;flex:none;transition:transform .25s}.file summary:hover .thumb{transform:translateY(-3px) rotate(-3deg)}.fno{display:none}
+.file .fb{padding:20px 22px 22px;border-top:3px dashed var(--form-line)}
+.files .file .fp{font-size:20px}.file .btn{background:#22315C;border-color:#22315C;color:#fff}
+.gone{background:var(--paper-l,var(--form-line));opacity:1}
+.seals{grid-template-columns:repeat(3,1fr);align-items:start}.seals .file summary{flex-direction:column;text-align:center;padding:18px 14px 16px;gap:10px}.seals .file[open]{grid-column:1/-1}.env{width:124px;height:104px}.seals .ft{flex:none}
+.index{position:relative;border:0;box-shadow:0 0 0 1px var(--form-line),5px 7px 0 -1px var(--tint),5px 7px 0 0 var(--form-line),10px 14px 0 -1px var(--tint),10px 14px 0 0 var(--form-line);border-radius:14px;margin-bottom:26px}
+.index .lemma{border-bottom:2px solid var(--form)}
+.index::before{content:"";position:absolute;top:12px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);box-shadow:inset 0 2px 0 rgba(0,0,0,.14)}.index{padding-top:44px}
+.inkwall{border-radius:4px 14px 14px 4px;border-left:12px solid #7A3F35;padding:20px 26px}
+.landing{padding-top:0}.land-scene{margin-bottom:34px}
+.result-hero{border-radius:22px;position:relative}.result-hero .catbox{width:92px;flex:none;align-self:flex-end}
+.passage{--ink:#22315C;--ink-2:#4F4A3E;--ink-3:#6A6352;--form-line:#DCCDA8;--form-soft:#F1E6CB;--tint:#F1E6CB;--sheet:#FBF4E2;--good:#1F7A52;--good-soft:#DDEBD0;--bad:#B42330;--bad-soft:#F7DDD2;--warn:#8A5300;--warn-soft:#F6E2B6;--form:#C9506A;--form-text:#A83550;--lead:#22315C;--lead-ink:#fff;--r-subject:#2F5FA8;--r-verb:#B4531F;--r-complement:#5B5F68;--r-conjunction:#7B4BB8;--r-relative:#1F7A52;--r-adverbial:#8A5D00;background:#FBF4E2;color:var(--ink);border-radius:4px 34px 4px 4px;position:relative;box-shadow:0 2px 0 #D9C79C}
+.passage::before{content:"";float:right;width:22px;height:22px}
+.passage::after{content:"";position:absolute;top:0;right:0;width:34px;height:34px;background:#D9C79C;border-radius:0 0 0 6px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.qhead .thumb{margin-left:auto;align-self:center}.strip.stairs .now{background:var(--lamp)}
+@media (max-width:900px){.vitrine{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:820px){#d-ledger{margin-top:0}#v-dash .dash-top{gap:16px;padding:0}}
+@media (max-width:700px){
+  main:has(>#v-dash:not([hidden])),main:has(>#v-archive:not([hidden])){padding-top:0}
+  #v-dash>.scene,#v-archive>.scene{margin:0 -16px;border-radius:0}
+  #v-dash .dash-top{margin-top:-46px}.today{padding:18px 20px 22px}.today h1{font-size:32px;margin-bottom:8px}.today .why{font-size:16px}.route{margin:10px 0 16px}.route li{padding:6px 0;font-size:16px}.arch-top{margin:-26px 0 14px}
+  .cab{margin:0 -16px 30px;border-radius:0;padding:22px 16px 24px}.vitrine{grid-template-columns:repeat(2,1fr)}.cab-h .btn{width:100%}
+  .hub button{padding:12px;gap:10px}.mk{width:40px;height:40px}.restored{padding:20px 20px 22px}
+  .seals{grid-template-columns:1fr}.seals .file summary{flex-direction:row;text-align:left;padding:10px 18px 10px 12px}.env{width:76px;height:64px}.seals .ft{flex:1}
+  .index{margin-right:10px}.result-hero .catbox{position:absolute;right:18px;top:20px;width:84px}
+}
+@media (max-width:480px){.index .lemma{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}}
+@media (max-width:400px){.hub button{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -463,16 +634,14 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       <span>MF<em>dil</em></span> <small>beta</small>
     </a>
     <nav id="nav" aria-label="Bölümler" hidden>
-      <button data-go="dash">Bugün</button>
-      <button data-go="measure">Deneme</button>
-      <button data-go="library">Okuma</button>
-      <button data-go="mistakes">Hata defteri</button>
-      <button data-go="strategy">Strateji</button>
-      <button data-go="vocab">Kelime<span class="count" id="nav-due" hidden></span></button>
-      <button data-go="account">Hesap</button>
-      <button id="logout">Çıkış</button>
+      <button data-go="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Bugün</button>
+      <button data-go="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l3.500-9L17 1.500 22.500 7 13 16.500zM4 20l6.500-6.500"/></svg>Çalış</button>
+      <button data-go="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M10 7.500h4M10 16.500h4"/></svg>Arşiv</button>
+      <button data-go="vocab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4.500 7 4 3 4v15c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v15"/></svg>Kelime<span class="count" id="nav-due" hidden></span></button>
+      <button data-go="measure"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Deneme</button>
     </nav>
     <div class="streak" id="streak" hidden></div>
+    <button class="acct" id="acct" data-go="account" aria-label="Hesap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button>
   </div>
 </header>
 <div class="net" id="net" role="status" hidden><div class="wrap"></div></div>
@@ -481,15 +650,17 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 <main id="main" tabindex="-1">
   <noscript><div class="wrap"><h1>MFdil: ücretsiz YDS hazırlığı</h1><p>Zayıf konunu bulan testler, çeldirici analizi, denemeler ve aralıklı kelime tekrarı. Uygulamanın çalışması için tarayıcında JavaScript açık olmalı.</p></div></noscript>
   <!-- giriş: tez = gerçek bir soru -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="lampglow"><stop offset="0" stop-color="#FFD98A" stop-opacity=".62"/><stop offset=".5" stop-color="#FFC765" stop-opacity=".2"/><stop offset="1" stop-color="#FFC765" stop-opacity="0"/></radialGradient></svg>
   <section id="v-auth" class="wrap" hidden>
+    <div class="scene land-scene" id="land-scene"></div>
     <div class="landing">
       <div>
         <p class="label">Ücretsiz YDS hazırlığı</p>
-        <h1>Neyi, neden çalışacağını sana söyleyen YDS hazırlığı</h1>
-        <p class="lede">Her test tek bir konuya odaklanır. Yanlış yaptığında hangi çeldiriciye düştüğünü gösterir; aynı hatayı tekrarlarsan seni önkoşul konuya geri götürür. Kelimeleri de unutmak üzereyken tekrar ettirir.</p>
+        <h1>Silinen bir arşivi onarırken YDS'ye hazırlan</h1>
+        <p class="lede">Selkery adasının arşivinde okunmayan yazılar siliniyor. Bir konuyu öğrendikçe o konunun dosyası okunur, unutmaya başladığında solar. Sıradaki işi sistem seçer ve nedenini söyler.</p>
         <ul class="facts"><li>2.800+ soru, seviyene göre seçilir</li><li>Sınavın 10 bölümü, 22 konu</li><li>549 çekirdek kelime, bağlaç atölyesi</li><li>Mini, midi ve tam deneme, konu seçerek</li></ul>
 
-        <div class="sheet demo marks" id="demo" aria-labelledby="demo-label">
+        <div class="sheet demo" id="demo" aria-labelledby="demo-label">
           <div class="qhead"><span class="qno">1</span><div class="qmeta"><span class="label" id="demo-label">Kayıt olmadan dene</span><span class="small muted">Kelime · bağlama uygun sözcük</span></div></div>
           <p class="stem">The new medicine has very few side effects, which makes it especially <span class="gap" role="img" aria-label="boşluk"></span> for older patients.</p>
           <div class="opts" id="demo-opts"></div>
@@ -574,22 +745,45 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
 
   <!-- bugün -->
   <section id="v-dash" class="wrap" hidden>
+    <div class="scene" id="d-scene"></div>
     <div class="dash-top">
-      <div class="sheet today" id="d-today"><div class="skeleton"></div></div>
-      <div class="sheet" id="d-ledger"><div class="skeleton" style="margin:16px"></div></div>
+      <div class="today" id="d-today"><div class="skeleton"></div></div>
+      <aside class="sheet" id="d-ledger"><div class="skeleton" style="margin:16px"></div></aside>
     </div>
-    <div class="sheet omr marks" id="d-goal"><div class="skeleton"></div></div>
+    <div id="d-arch"></div>
+    <div id="d-fading" hidden></div>
+  </section>
+
+  <!-- çalış: bütün çalışma yolları -->
+  <section id="v-practice" class="wrap" hidden>
+    <h1>Çalış</h1>
+    <p class="lede">Sıradaki işi biz seçeriz; istersen kendin de seçebilirsin.</p>
+    <div class="hub">
+      <button data-go="mistakes" data-mark="stain"><span><b>Hata defteri</b><span id="hub-due">Yanlışların ve emin olmadıkların</span></span></button>
+      <button id="hub-timed" data-mark="glass"><span><b>Süreli test</b><span>Soru başına hedef süreyle</span></span></button>
+      <button data-go="library" data-mark="book"><span><b>Okuma</b><span>Seviyene uygun kısa metinler</span></span></button>
+      <button data-go="connect" data-mark="chain"><span><b>Bağlaç atölyesi</b><span>10 saniyelik hızlı turlar</span></span></button>
+      <button data-go="strategy" data-mark="compass"><span><b>Strateji</b><span>Soru tipleri ve sınav günü</span></span></button>
+      <button data-go="progress" data-mark="steps"><span><b>İlerleme</b><span>Hedef, plan ve zayıf konular</span></span></button>
+    </div>
+    <div class="sheet field" id="d-pick"></div>
+  </section>
+
+  <section id="v-archive" class="wrap" hidden></section>
+
+  <!-- ilerleme: ölçüm ve plan -->
+  <section id="v-progress" class="wrap" hidden>
+    <h1>İlerleme</h1>
+    <p class="lede">Hedefine ne kadar kaldığını, neyin puan kazandırdığını ve bu haftayı burada görürsün.</p>
+    <div class="sheet omr" id="d-goal"><div class="skeleton"></div></div>
     <div class="cols">
       <div class="sheet field" id="d-week"></div>
       <div class="sheet field" id="d-plan"></div>
-      <div class="sheet field" id="d-pick"></div>
       <div class="sheet field" id="d-weak"></div>
       <div class="sheet field" id="d-traps"></div>
       <div class="sheet field" id="d-exam"></div>
       <div class="sheet field" id="d-measure"></div>
       <div class="sheet field" id="d-timing"></div>
-      <div class="sheet field" id="d-vocab"></div>
-      <div class="sheet field" id="d-connect"></div>
     </div>
   </section>
 
@@ -600,6 +794,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     <div class="sheet field" id="d-offline" style="margin:0 0 16px"></div>
     <div class="sheet field" id="d-phone" style="margin:0 0 16px"></div>
     <div class="sheet field" id="d-account"></div>
+    <div class="actions"><button class="btn ghost" id="logout">Çıkış yap</button></div>
   </section>
 
   <section id="v-study" class="wrap narrow" hidden></section>
@@ -866,10 +1061,12 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   }
 
   const RECENT = 10; // worker diagnosis.js RECENT ile aynı
-  const VIEWS = ['auth', 'recovery', 'onboard', 'dash', 'study', 'measure', 'library', 'mistakes', 'vocab', 'account', 'connect', 'strategy'];
+  const VIEWS = ['auth', 'recovery', 'onboard', 'dash', 'study', 'measure', 'library', 'mistakes', 'vocab', 'account', 'connect', 'strategy', 'practice', 'archive', 'progress'];
+  // Sekmede olmayan bölüm, bağlı olduğu sekmeyi işaretler.
+  const TAB = { study: 'dash', library: 'practice', mistakes: 'practice', connect: 'practice', strategy: 'practice', progress: 'practice' };
   // Adres çubuğu bölümü taşır: geri tuşu bölümler arasında gezer, yenileyince aynı bölüm açılır. Test ve deneme gibi
   // yarım kalabilen ekranlar yalnız geçmişte yer tutar; ileri tuşuyla dönülünce panel açılır.
-  const HASH = { dash: 'bugun', library: 'okuma', mistakes: 'hatalar', strategy: 'strateji', vocab: 'kelime', account: 'hesap', connect: 'baglac', measure: 'deneme', study: 'test' };
+  const HASH = { dash: 'bugun', library: 'okuma', mistakes: 'hatalar', strategy: 'strateji', vocab: 'kelime', account: 'hesap', connect: 'baglac', measure: 'deneme', study: 'test', practice: 'calis', archive: 'arsiv', progress: 'ilerleme' };
   let fromHistory = false;
   function trackView(view) {
     const h = HASH[view] && '#' + HASH[view];
@@ -892,9 +1089,10 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     trackView(view);
     clearInterval(measureTimer);
     for (const v of VIEWS) $('#v-' + v).hidden = v !== view;
-    $('#nav').hidden = ['auth', 'recovery'].includes(view);
+    $('#nav').hidden = $('#acct').hidden = ['auth', 'recovery'].includes(view);
+    document.body.classList.toggle('app', !$('#nav').hidden);
     if ($('#nav').hidden) $('#streak').hidden = true; else refreshStreak();
-    $$('[data-go]').forEach((b) => (b.dataset.go === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    $$('[data-go]').forEach((b) => (b.dataset.go === (b.closest('nav') ? TAB[view] ?? view : view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     keyHandler = null; wordHint = null; closeGloss();
     $('#daily').hidden = true;
     window.scrollTo(0, 0);
@@ -1350,12 +1548,269 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   const fmtClock = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   const fmtScore = (n) => n.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
 
-  async function renderDash() {
-    show('dash');
+  // ---------- Silinen Arşiv ----------
+  // Selkery adasının arşivinde okunmayan yazı solar. Her konu bir dosya: okunurluğu sunucu öğrenmeden hesaplar
+  // (yds-ai src/core/archive.js), burada yalnız gösterilir. Metinler bu proje için yazıldı; ada ve kişiler kurgu.
+  // Her belge kendi konusunun yapısını kullanır. [beceri, bölüm, konu, dosya adı, belge, Türkçesi]
+  const FILES = [
+    ['grammar.tenses', 'grammar', 'Zamanlar', 'Kuruluş kaydı', 'The archive opened on 3 May 1911. Ada Merrin had collected letters for ten years before the island gave her a room. By the end of that summer she had filled every shelf, and people were still arriving with boxes.', 'Arşiv 3 Mayıs 1911\'de açıldı. Ada, ada halkı ona bir oda verene kadar on yıl mektup biriktirmişti; yaz bitmeden bütün raflar doldu.'],
+    ['grammar.modals', 'grammar', 'Modal yapılar', 'Ziyaret kuralları', 'Visitors must wash their hands before they open a file. They may copy a page, but they cannot take one home. If a page looks pale, you should tell Miss Merrin at once. It might be nothing; it might be the beginning of something.', 'Bir sayfa solgun görünüyorsa hemen Bayan Merrin\'e söylenmeli: hiçbir şey olmayabilir, bir şeyin başlangıcı da olabilir.'],
+    ['grammar.passive', 'grammar', 'Edilgen yapı', 'Mürekkep tarifi', 'The ink is made from a grey lichen that is found only on the northern rocks. It must be boiled twice and kept in the dark. No other ink has been used here since the supply ships were stopped.', 'Mürekkep yalnız kuzey kayalıklarında bulunan gri bir likenden yapılıyor. İkmal gemileri durduğundan beri başka mürekkep kullanılmadı.'],
+    ['grammar.relative', 'grammar', 'Sıfat cümlecikleri', 'Fener bekçisi', 'Tom Harrow, who kept the lighthouse, was the man whose boat carried the lichen. The notebook in which he recorded every trip is missing. The last person who saw it was Ada, which is why the town began to talk.', 'Likeni taşıyan tekne fener bekçisi Tom\'undu. Seferleri yazdığı defter kayıp; onu son gören Ada olduğu için kasaba konuşmaya başladı.'],
+    ['grammar.noun_clause', 'grammar', 'İsim cümlecikleri', 'Ada\'nın ifadesi', 'I told the council that I had locked the door myself. They asked me whether anyone else had a key. What I did not say is that some pages were already blank when I arrived that morning.', 'Konseye kapıyı kendim kilitlediğimi söyledim. Söylemediğim şey şu: o sabah geldiğimde bazı sayfalar zaten boştu.'],
+    ['grammar.conjunctions', 'grammar', 'Bağlaçlar', 'İlk silinen sayfa', 'Although the door had not been forced, a whole letter had vanished from its page. The paper was still there; however, not a single word was left. Since nothing had been stolen, the police went home.', 'Kapı zorlanmamıştı ama bir mektubun bütün yazısı yok olmuştu. Kâğıt yerindeydi; çalınan bir şey olmadığı için polis eve döndü.'],
+    ['grammar.conditionals', 'grammar', 'Koşul cümleleri', 'Gönderilmemiş mektup', 'If I had read your letter again that winter, I would have noticed the words growing pale. If this reaches you, read it twice. Unless someone looks at these pages, there will be nothing left to find.', 'O kış mektubunu yeniden okusaydım yazının solduğunu fark ederdim. Biri bu sayfalara bakmazsa bulunacak bir şey kalmayacak.'],
+    ['grammar.prepositions', 'grammar', 'Edatlar', 'Gece nöbeti', 'At midnight I sat by the window with a lamp on the table. Between two and four, nobody came up the stairs. In the morning, three more pages in the locked cabinet were blank. I had been within a metre of it all night.', 'Bütün gece dolabın bir metre yakınındaydım, merdivenden kimse çıkmadı. Sabah kilitli dolapta üç sayfa daha boştu.'],
+    ['vocab.word', 'vocab', 'Kelime anlamı', 'Ada\'nın sözlüğü', 'Fade: to lose colour or strength slowly. Restore: to bring something back to its earlier state. Neglect: to give too little care or attention. I have underlined the last one, because I suspect it explains the other two.', 'Solmak, onarmak, ihmal etmek. Sonuncunun altını çizdim, çünkü ötekileri onun açıkladığından şüpheleniyorum.'],
+    ['vocab.phrasal', 'vocab', 'Phrasal verb', 'Bulunan defter', 'We gave up looking for the notebook in March. In April it turned up behind a shelf. Tom had written down every trip, but most of the entries had died out. Only the calendar page, which he went over every day, could still be made out.', 'Defter nisanda bir rafın arkasından çıktı. Kayıtların çoğu silinmişti; yalnız Tom\'un her gün baktığı takvim sayfası okunuyordu.'],
+    ['cloze.mixed', 'cloze', 'Cloze', 'Konsey bildirisi', 'The council has decided to close the archive until further notice. Despite several inquiries, the cause of the damage remains unknown. Residents are therefore asked to collect their family papers, provided that they can still prove which ones are theirs.', 'Konsey arşivi kapattı. Halktan aile belgelerini alması isteniyor, tabii hangisinin kendilerine ait olduğunu hâlâ kanıtlayabilirlerse.'],
+    ['reading.main_idea', 'reading', 'Ana fikir', 'Gazete haberi', 'Some islanders blame damp, others blame a thief, and a few blame Miss Merrin herself. Yet everyone agrees on one point: the archive was the memory of the island, and losing it feels less like losing paper than like losing relatives.', 'Kimi nemi, kimi bir hırsızı, kimi Ada\'yı suçluyor. Herkesin birleştiği nokta şu: arşiv adanın hafızasıydı.'],
+    ['reading.detail', 'reading', 'Detay', 'Sayım listesi', 'Of the 1,204 letters counted in June, 317 were completely blank by October. The damage was worst in cabinet seven, which had not been opened for two years. The visitors\' book, kept open on the front desk, had lost nothing.', 'En ağır hasar iki yıldır açılmayan yedinci dolapta. Masada hep açık duran ziyaretçi defteri ise tek harf kaybetmemiş.'],
+    ['reading.inference', 'reading', 'Çıkarım', 'Idris\'in notu', 'Cabinet seven is the driest in the room, so damp cannot be the answer. A thief would have no use for blank paper. I have begun to wonder not who touched these pages, but who did not.', 'Nem olamaz, hırsız da değil. Artık bu sayfalara kimin dokunduğunu değil, kimin dokunmadığını merak ediyorum.'],
+    ['reading.vocab_context', 'reading', 'Bağlamda kelime', 'Kenar notu', 'Ada calls the ink "shy". At first I took the word to mean weak. Now I think she meant something closer to its ordinary sense: it withdraws when it is left alone, and comes back when it is given attention.', 'Ada mürekkebe "çekingen" diyor: yalnız bırakılınca geri çekiliyor, ilgi görünce geri geliyor.'],
+    ['sentence.completion', 'sentence', 'Cümle tamamlama', 'Yedi akşamlık deney', 'Once the same page had been read aloud on seven evenings, its pale lines grew dark again, whereas the page beside it, which nobody had touched, remained as empty as before.', 'Yedi akşam yüksek sesle okunan sayfa yeniden koyulaştı; yanındaki dokunulmayan sayfa boş kaldı.'],
+    ['translation.en_tr', 'translation', 'Çeviri (İng → Tr)', 'Çevirmenin ilk günü', 'Idris Kaya came to Selkery in 1924 to translate forty Turkish letters. He stayed for eleven years, because every letter he translated had to be read so many times that it could no longer disappear.', 'Idris Kaya kırk Türkçe mektubu çevirmek için geldi ve on bir yıl kaldı: çevirdiği her mektup o kadar çok okunuyordu ki artık silinemiyordu.'],
+    ['translation.tr_en', 'translation', 'Çeviri (Tr → İng)', 'Kardeşe mektup', 'My dear brother, you ask when I am coming home. I will return when the last letter is safe. Here, a translator does not only carry words across the sea; he keeps them alive by reading them.', 'Son mektup güvende olunca döneceğim. Burada çevirmen sözleri yalnız denizin ötesine taşımaz, okuyarak yaşatır.'],
+    ['dialogue.completion', 'dialogue', 'Diyalog tamamlama', 'Masadaki konuşma', '"So nobody erased them?" "Nobody. That is exactly the problem." "Then how do we stop it?" "We read them. A little every day, and again before they fade." "For how long?" "For as long as we want to remember."', 'Onları kimse silmedi, sorun da bu. Her gün biraz okuyacağız, solmadan önce de yeniden; hatırlamak istediğimiz sürece.'],
+    ['restatement.closest', 'restatement', 'Yakın anlamlı cümle', 'İki cümle, tek anlam', 'Ada wrote: "No page that was read regularly was ever lost." Under it, Idris added: "Every page we lost was one we had stopped reading." They had argued for a month before noticing that they agreed.', 'Düzenli okunan hiçbir sayfa kaybolmadı; kaybolanların hepsi okumayı bıraktıklarımızdı. İkisi de aynı şeyi söylüyordu.'],
+    ['paragraph.completion', 'paragraph', 'Paragraf tamamlama', 'Okuma geceleri', 'From that winter on, the archive opened every evening for ten minutes. People did not read much, but they read often. Those who came daily for a short time saved more pages than those who came once a month and stayed until morning.', 'Arşiv her akşam on dakika açıldı. Her gün kısa süre gelenler, ayda bir gelip sabaha kadar kalanlardan daha çok sayfa kurtardı.'],
+    ['irrelevant.sentence', 'irrelevant', 'Anlam bütünlüğünü bozan cümle', 'Son kayıt', 'The archive was never robbed. Its ink lived on attention, and attention ran out. I leave these files to whoever opens them next. Do not try to read everything at once. Come back tomorrow. Ada Merrin, 1936', 'Arşiv hiç soyulmadı; mürekkebi ilgiyle yaşıyordu ve ilgi tükendi. Bu dosyaları sıradaki okura bırakıyorum. Hepsini bir anda okumaya çalışma, yarın yine gel.'],
+  ].map(([skill, section, topic, title, text, tr], i) => ({ skill, section, topic, title, text, tr, no: i + 1 }));
+  const FILE = Object.fromEntries(FILES.map((f) => [f.skill, f]));
+  // Kayıp eşyalar: bölüm başına bir tane, parçaları o bölümün konularında. Çizimleri ART içinde.
+  const PIECES = [
+    ['vocab', 'Ada\'nın büyüteci'],
+    ['grammar', 'Pirinç anahtar'],
+    ['cloze', 'Mürekkep şişesi'],
+    ['sentence', 'Fener camı'],
+    ['translation', 'Idris\'in dolma kalemi'],
+    ['reading', 'Ada haritası'],
+    ['dialogue', 'Okuma gecesi çanı'],
+    ['restatement', 'Çift mühür'],
+    ['paragraph', 'Ziyaretçi defteri'],
+    ['irrelevant', 'Yedinci dolabın kilidi'],
+  ].map(([section, name]) => ({ section, name, parts: FILES.filter((f) => f.section === section) }));
+  const RANKS = [[0, 'Çırak'], [150, 'Okuyucu'], [500, 'Çevirmen'], [1200, 'Kıdemli çevirmen'], [2500, 'Baş arşivci']];
+  function rankOf(lines = 0) {
+    const i = RANKS.findLastIndex(([n]) => lines >= n);
+    return { name: RANKS[i][1], next: RANKS[i + 1] ?? null, from: RANKS[i][0], lines };
+  }
+  // Mühürlü belgeler: her deneme boyunun belgesi, o boydaki en iyi doğru oranın kadar açılır.
+  const SEALED = {
+    mini: ['Tom\'un seyir notu', 'I carried the lichen for nine winters and never asked what it was for. When the pages went white, they searched my boat first. I was not angry. A man who works alone at night is always easy to suspect.', 'Dokuz kış liken taşıdım, ne işe yaradığını hiç sormadım. Sayfalar beyazlayınca önce benim teknemi aradılar.'],
+    midi: ['Konseyin gizli tutanağı', 'The council knew that the ink was weak. Ada had warned us twice in writing, and we had filed both letters without reading them to the end. When we finally opened the folder, her warnings had already disappeared. We agreed not to mention this in public.', 'Konsey mürekkebin zayıf olduğunu biliyordu. Ada\'nın iki uyarısını sonuna kadar okumadan dosyaladık; klasörü açtığımızda uyarılar silinmişti.'],
+    full: ['Ada\'nın son mektubu', 'To the next translator: people will tell you that memory is a gift, and that some of us are born with more of it. I have spent twenty-five years in this room and I do not believe it. The pages that survived were not the best written ones. They were the ones somebody returned to, on an ordinary evening, a little before it was too late. If you have restored enough of this archive to read my letter, then you already know everything I wanted to say.', 'Sıradaki çevirmene: hafıza bir yetenek değil. Kurtulan sayfalar en iyi yazılanlar değil, birinin sıradan bir akşam, çok geç olmadan geri döndüğü sayfalardı.'],
+  };
+  // Silik metin: okunurluk kadar kelime görünür, sırası sabittir ki açılan kelime yer değiştirmesin.
+  function fadedText(text, pct, before = pct) {
+    const list = text.split(' ');
+    const order = list.map((w, i) => [i, ((i + 1) * 7919 + w.length * 104729) % 1009]).sort((a, b) => a[1] - b[1]).map(([i]) => i);
+    const seen = new Set(order.slice(0, Math.round((list.length * pct) / 100))), old = new Set(order.slice(0, Math.round((list.length * before) / 100)));
+    const html = list.map((w, i) => (seen.has(i) ? (old.has(i) ? esc(w) : `<b class="new">${esc(w)}</b>`) : `<i class="gone" style="width:${(w.length * 0.52).toFixed(1)}em"></i>`)).join(' ');
+    return `<p class="faded" lang="en" ${pct < 100 ? `aria-label="Belgenin yüzde ${pct} kadarı okunuyor"` : ''}>${html}</p>`;
+  }
+  const archKey = () => `yds-arch:${me?.email ?? ''}`;
+  const archOf = (rep) => ({ _lv: rep.levels?.general, _sk: rep.levels?.skills, ...Object.fromEntries(rep.weak.map((w) => [w.skill, { l: w.legible ?? 0, f: !!w.found}])) });
+  const archLast = () => { try { return JSON.parse(store.get(archKey())); } catch { return null; } };
+  const archSave = (a) => store.set(archKey(), JSON.stringify(a));
+  const archPct = (a) => Math.round(FILES.reduce((s, f) => s + (a[f.skill]?.l ?? 0), 0) / FILES.length);
+  const pieceSvg = (p, a) => {
+    const got = p.parts.filter((f) => a[f.skill]?.f).length, share = got / p.parts.length;
+    const draw = (cls, clip = '') => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true" ${clip}>${ART[p.section]}</svg>`;
+    return { got, done: share === 1, html: `<span class="art">${draw('ghosted')}${got ? draw('got', `style="clip-path:inset(${Math.round(100 - share * 100)}% 0 0 0)"`) : ''}</span>` };
+  };
+
+  // ---------- çizimler ----------
+  // Hepsi elle yazılmış SVG; ışık sol üstten gelir. Eşyalar 64'lük, küçük işaretler 48'lik karede.
+  const ART = {
+    vocab: '<path d="M39 41l5-5 15 15a4 4 0 0 1-6 6z" fill="#7A3F35"/><path d="M41 40l3-3 14 14-2 2z" fill="#A4594A"/><path d="M36 39l4-4 5 5-4 4z" fill="#E2A83E"/><circle cx="25" cy="25" r="20" fill="#B47A24"/><circle cx="25" cy="24" r="19" fill="#EDBB55"/><circle cx="25" cy="25" r="14.500" fill="#BFE0EA"/><path d="M14 27a11.500 11.500 0 0 1 10-13l2 3a9 9 0 0 0-8 10z" fill="#fff"/><path d="M27 38a13 13 0 0 0 11-11l-3-1a10 10 0 0 1-8 9z" fill="#8FC0D2"/>',
+    grammar: '<path d="M26 32l5-5 27 27-2 5-5 1z" fill="#B47A24"/><path d="M27 31l4-4 27 27-2 3z" fill="#EDBB55"/><path d="M44 53l6-6 4 4-3 3 3 3-4 4zM36 45l5-5 4 4-5 5z" fill="#C98E2F"/><circle cx="19" cy="20" r="15" fill="#B47A24"/><circle cx="19" cy="19" r="14.500" fill="#EDBB55"/><circle cx="19" cy="19" r="7" fill="#7A4E14"/><circle cx="19" cy="20" r="6.500" fill="#22315C"/><path d="M8 18a11 11 0 0 1 9-10l.5 2.500a9 9 0 0 0-7 8z" fill="#FBE6AE"/>',
+    cloze: '<path d="M14 30c0-6 8-6 8-12h20c0 6 8 6 8 12v24a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#7FA9D8"/><path d="M14 34h36v20a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#22315C"/><path d="M14 34c8-4 12 3 20 0s10-2 16 0v5H14z" fill="#36498A"/><rect x="21" y="13" width="22" height="6" rx="2" fill="#A9C8EA"/><rect x="24" y="4" width="16" height="11" rx="2" fill="#C48A55"/><rect x="24" y="4" width="6" height="11" rx="2" fill="#DFAE7C"/><rect x="20" y="40" width="24" height="13" rx="1.500" fill="#FBF3DF"/><path d="M24 45h16M24 49h10" stroke="#C9506A" stroke-width="2"/><path d="M18 30c0-4 5-5 6-9h3c-1 5-5 6-5 10v2h-4z" fill="#fff" opacity=".75"/>',
+    sentence: '<path d="M22 14a10 10 0 0 1 20 0" fill="none" stroke="#B47A24" stroke-width="3"/><path d="M20 20l5-8h14l5 8z" fill="#EDBB55"/><path d="M34 12h5l5 8h-7z" fill="#C98E2F"/><rect x="19" y="20" width="26" height="30" fill="#FFE9A8"/><path d="M32 25c6 7 7 11 6 15a6 6 0 0 1-12 0c0-5 5-7 6-15z" fill="#F08A3C"/><path d="M32 33c3 4 3 6 3 8a3 3 0 0 1-6 0c0-3 2-4 3-8z" fill="#FFF3C9"/><path d="M19 20h3v30h-3zM42 20h3v30h-3z" fill="#C98E2F"/><path d="M24 22h3v22h-3z" fill="#fff" opacity=".7"/><rect x="15" y="50" width="34" height="6" rx="2" fill="#EDBB55"/><rect x="18" y="56" width="28" height="4" rx="1.500" fill="#B47A24"/>',
+    translation: '<path d="M7 57l4-15 11 11z" fill="#EDBB55"/><path d="M7 57l9-9 6 5z" fill="#B47A24"/><path d="M7 57l8-8" stroke="#5A3A0E" stroke-width="1.500"/><path d="M11 42l5-6 12 12-6 5z" fill="#22315C"/><path d="M15 37L44 8l12 12-29 29z" fill="#C9506A"/><path d="M15 37L44 8l4 4-29 29z" fill="#E98AA0"/><path d="M35 17l3-3 12 12-3 3z" fill="#EDBB55"/><path d="M44 8l4-3a5 5 0 0 1 7 1l3 3a5 5 0 0 1 1 7l-3 4z" fill="#8E2F47"/>',
+    reading: '<path d="M4 14l18-6v44L4 58z" fill="#FBF3DF"/><path d="M22 8l20 6v44l-20-6z" fill="#E6D8B8"/><path d="M42 14l18-6v44l-18 6z" fill="#FBF3DF"/><path d="M12 28c5-9 16-9 23-6s15 1 17 9-5 13-14 14-10-3-17-3-13-6-9-14z" fill="#7DB79A"/><path d="M18 30c4-5 10-5 15-3s9 0 12 4l-4 3c-6-1-14 2-23-4z" fill="#A6D3B6"/><path d="M10 50c6-2 8-8 14-9s10-5 14-8" fill="none" stroke="#22315C" stroke-width="2" stroke-dasharray="3 3"/><path d="M38 27l7 7m0-7l-7 7" stroke="#C9506A" stroke-width="3" stroke-linecap="round"/>',
+    dialogue: '<path d="M29 4h6v8h-6z" fill="#B47A24"/><circle cx="32" cy="52" r="6" fill="#8A5A16"/><path d="M32 9c12 0 15 9 15 20 0 9 2 13 8 18H9c6-5 8-9 8-18C17 18 20 9 32 9z" fill="#EDBB55"/><path d="M36 9c9 2 11 10 11 20 0 9 2 13 8 18H42c-2-9 0-28-6-38z" fill="#C98E2F"/><path d="M23 18c-3 7 0 14-4 23h-4c6-8 2-17 8-23z" fill="#FBE6AE"/><rect x="7" y="45" width="50" height="6" rx="3" fill="#B47A24"/>',
+    restatement: '<path d="M24 13c4-1 8 1 10 4 4 2 7 5 6 10 2 5 0 9-4 12-2 4-7 6-11 5-5 1-10-1-12-5-4-3-6-8-4-12-1-5 2-9 6-10 2-3 6-5 9-4z" fill="#B43F59"/><circle cx="24" cy="28" r="10.500" fill="#D86C84"/><path d="M19 33v-9l5 5 5-5v9" fill="none" stroke="#8E2F47" stroke-width="2.500"/><path d="M42 23c4-1 8 1 10 4 4 2 6 6 5 10 2 5 0 9-4 12-2 4-7 6-11 5-5 1-9-1-11-5-4-3-6-8-4-12-1-5 2-9 6-10 2-3 5-5 9-4z" fill="#22315C"/><circle cx="42" cy="38" r="10.500" fill="#4A5FA0"/><path d="M37 43l5-11 5 11M39 40h6" fill="none" stroke="#16203F" stroke-width="2.500"/>',
+    paragraph: '<path d="M3 16c12-3 21-2 29 4 8-6 17-7 29-4v40c-12-3-21-2-29 3-8-5-17-6-29-3z" fill="#7A3F35"/><path d="M6 12c11-2 19-1 26 5v38c-7-5-15-6-26-4z" fill="#FBF3DF"/><path d="M58 12c-11-2-19-1-26 5v38c7-5 15-6 26-4z" fill="#EFE3C6"/><path d="M11 21c6-1 11 0 16 3M11 28c6-1 11 0 16 3M11 35c6-1 11 0 16 3M37 24c5-3 10-4 16-3M37 31c5-3 10-4 16-3" fill="none" stroke="#36498A" stroke-width="2"/><path d="M44 9h7v20l-3.500-4L44 29z" fill="#C9506A"/>',
+    irrelevant: '<path d="M18 30V20a14 14 0 0 1 28 0v10h-6V20a8 8 0 0 0-16 0v10z" fill="#8792AD"/><path d="M18 30V20a14 14 0 0 1 14-14v6a8 8 0 0 0-8 8v10z" fill="#B7C0D4"/><rect x="10" y="28" width="44" height="32" rx="5" fill="#B47A24"/><rect x="10" y="28" width="44" height="28" rx="5" fill="#EDBB55"/><path d="M14 32h7v20h-7z" fill="#FBE6AE" opacity=".8"/><circle cx="32" cy="40" r="4.500" fill="#22315C"/><path d="M30 42h4l1.500 9h-7z" fill="#22315C"/>',
+  };
+  const MARK = {
+    stain: '<path d="M10 4h20l9 9v31H10z" fill="#FBF3DF"/><path d="M30 4l9 9h-9z" fill="#D9C79C"/><path d="M15 18h12M15 24h18M15 30h9M15 36h14" stroke="#36498A" stroke-width="2.500"/><path d="M29 24c5-2 10 1 10 6s-2 9-7 9-8-3-8-7 1-7 5-8z" fill="#C9506A" opacity=".85"/><circle cx="40" cy="42" r="2" fill="#C9506A"/>',
+    word: '<path d="M12 6l30 5-5 28-30-5z" fill="#C7D3EE"/><rect x="5" y="13" width="34" height="27" rx="2" fill="#FBF3DF"/><path d="M5 21h34" stroke="#C9506A" stroke-width="2"/><path d="M10 27h16M10 33h11" stroke="#36498A" stroke-width="2.500"/><path d="M35 26c4 5 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5 6-10z" fill="#22315C"/>',
+    file: '<path d="M4 12h15l4 5h21v25H4z" fill="#B47A24"/><path d="M10 9h28v26H10z" fill="#FBF3DF"/><path d="M15 15h18M15 20h12" stroke="#36498A" stroke-width="2.500"/><path d="M2 23h44l-4 20H6z" fill="#EDBB55"/><circle cx="24" cy="33" r="4.500" fill="#C9506A"/>',
+    glass: '<path d="M10 4h28v5H10zM10 39h28v5H10z" fill="#B47A24"/><path d="M13 9h22c0 9-7 11-7 15s7 6 7 15H13c0-9 7-11 7-15s-7-6-7-15z" fill="#CDE4EE"/><path d="M17 15h14c-1 4-5 5-7 9-2-4-6-5-7-9zM15 39c1-5 6-7 9-8 3 1 8 3 9 8z" fill="#EDBB55"/>',
+    book: '<path d="M4 10c8-2 14-1 20 3 6-4 12-5 20-3v30c-8-2-14-1-20 3-6-4-12-5-20-3z" fill="#2F7F7C"/><path d="M7 8c7-1 12 0 17 4v27c-5-4-10-4-17-3z" fill="#FBF3DF"/><path d="M41 8c-7-1-12 0-17 4v27c5-4 10-4 17-3z" fill="#EFE3C6"/><path d="M11 15c4 0 6 0 9 2M11 21c4 0 6 0 9 2M28 17c3-2 5-2 9-2" fill="none" stroke="#36498A" stroke-width="2.200"/>',
+    chain: '<g fill="none" stroke-width="6"><rect x="5" y="16" width="22" height="16" rx="8" stroke="#36498A"/><rect x="21" y="16" width="22" height="16" rx="8" stroke="#EDBB55"/><path d="M19 32a8 8 0 0 0 8-8" stroke="#36498A"/></g>',
+    compass: '<circle cx="24" cy="25" r="20" fill="#B47A24"/><circle cx="24" cy="24" r="19.500" fill="#EDBB55"/><circle cx="24" cy="24" r="14.500" fill="#FBF3DF"/><path d="M33 13l-6 14-6-6z" fill="#C9506A"/><path d="M15 35l6-14 6 6z" fill="#22315C"/>',
+    steps: '<path d="M4 34h10v10H4zM14 26h10v18H14z" fill="#8FA3D6"/><path d="M24 18h10v26H24z" fill="#4A5FA0"/><path d="M34 12h10v32H34z" fill="#22315C"/><path d="M38 12V2l8 3.500L39 9" fill="#C9506A"/>',
+  };
+  const mark = (k) => `<svg class="mk" viewBox="0 0 48 48" aria-hidden="true">${MARK[k]}</svg>`;
+  const CAT = {
+    // Kedi: bugün çalışılmadıysa uyur, çalışınca uyanır.
+    sleep: '<ellipse cx="30" cy="34" rx="28" ry="4" fill="#000" opacity=".22"/><path d="M6 32C4 18 18 10 32 12s24 10 22 20z" fill="#E09A54"/><path d="M26 12l3 8M34 12l1 8M41 15l-1 7" stroke="#B86F30" stroke-width="3" stroke-linecap="round"/><path d="M54 32c4-8-4-6-14-4s-20 1-22 4z" fill="#C9803E"/><path d="M4 18l1-8 6 4h6l6-4 1 9c1 8-4 12-10 12S3 26 4 18z" fill="#F0B06C"/><path d="M8 22c1 1.500 3 1.500 4 0M16 22c1 1.500 3 1.500 4 0" fill="none" stroke="#5A3216" stroke-width="1.600" stroke-linecap="round"/><path d="M13 25h2l-1 1.500z" fill="#C9506A"/>',
+    awake: '<ellipse cx="30" cy="45" rx="22" ry="4" fill="#000" opacity=".22"/><path d="M46 44c10-2 10-14 4-20" fill="none" stroke="#C9803E" stroke-width="6" stroke-linecap="round"/><path d="M14 45c-1-14 2-24 14-24s18 10 17 24z" fill="#E09A54"/><path d="M39 28l5 1M40 34l5 0" stroke="#B86F30" stroke-width="3" stroke-linecap="round"/><path d="M22 45c-1-6 0-12 6-12s7 6 6 12z" fill="#F8D9B0"/><path d="M12 11L13 0l8 5h12l8-5 1 11c1 10-6 15-15 15S11 21 12 11z" fill="#F0B06C"/><path d="M25 5v5M29 5v5" stroke="#B86F30" stroke-width="2.500" stroke-linecap="round"/><g class="eyes"><circle cx="20.500" cy="13.500" r="3" fill="#2B1A10"/><circle cx="33.500" cy="13.500" r="3" fill="#2B1A10"/><circle cx="21.500" cy="12.500" r="1" fill="#fff"/><circle cx="34.500" cy="12.500" r="1" fill="#fff"/></g><path d="M25.500 17.500h3l-1.500 2z" fill="#C9506A"/>',
+  };
+  const TONE = { grammar: '#D9617B', vocab: '#EDBB55', cloze: '#5FA8A3', reading: '#7F9BE0', sentence: '#E88B5A', translation: '#EADDBE', dialogue: '#8CC09F', restatement: '#B48BD0', paragraph: '#6FB6D6', irrelevant: '#E3A0AF' };
+  const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const isDone = (p, a) => p.parts.every((f) => a[f.skill]?.f);
+
+  // Arşiv odası: 22 kutu 22 dosyadır, onarıldıkça renklenir; tamamlanan eşyalar dolapların üstüne dizilir.
+  // Pencere günün saatini, lamba ve kedi bugün çalışılıp çalışılmadığını gösterir. Dar ve geniş ekrana ayrı yerleşim.
+  let sceneNo = 0; // clipPath kimliği sahne başına ayrı olmalı: gizli sahnedeki tanım kullanılamaz
+  function sceneSvg(a, lit, narrow) {
+    const win = `win${++sceneNo}`;
+    const W = narrow ? 400 : 1080, H = narrow ? 330 : 440, cx = W / 2;
+    const uw = narrow ? 134 : 384, top = narrow ? 62 : 92, rh = narrow ? 56 : 70, pad = narrow ? 3 : 7, bw = (uw - pad) / 4 - pad, desk = top + rh * 3 + (narrow ? 14 : 18);
+    const hr = new Date().getHours(), sky = hr >= 7 && hr < 17 ? ['#8CC3E0', '#D9EDF0', '#4F93B4'] : hr >= 17 && hr < 20 ? ['#4B4C8C', '#F2A27A', '#3C5A8C'] : hr >= 5 && hr < 7 ? ['#5A6BA8', '#F6C7A6', '#46699A'] : ['#0D1531', '#2F4683', '#152450'], night = hr >= 20 || hr < 5;
+    const box = (f, i) => {
+      const side = i < 11 ? 0 : 1, k = i % 11, c = k % 4, r = (k / 4) | 0;
+      const x0 = side ? W - (narrow ? 6 : 28) - uw : narrow ? 6 : 28, x = x0 + pad + c * (bw + pad), y = top + r * rh + pad, bh = rh - pad * 2 - 2;
+      const s = a[f.skill], t = (s?.l ?? 0) / 100, fill = mix('#2B3A6B', TONE[f.section], t ? 0.25 + 0.75 * t : 0);
+      const lw = bw * 0.68, lh = narrow ? 15 : 22;
+      return `<g class="bx" data-box="${f.skill}"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2.500" fill="${fill}"/><rect x="${x}" y="${y + bh - 5}" width="${bw}" height="5" rx="2" fill="#000" opacity=".18"/><rect x="${x}" y="${y}" width="${bw}" height="3" rx="1.500" fill="#fff" opacity="${(0.06 + 0.3 * t).toFixed(2)}"/>
+        <rect x="${x + (bw - lw) / 2}" y="${y + 8}" width="${lw}" height="${lh}" rx="1.500" fill="${mix('#3A4A80', '#FFF8E8', t ? 0.3 + 0.7 * t : 0)}"/><text x="${x + bw / 2}" y="${y + 8 + lh * 0.75}" text-anchor="middle" font-size="${narrow ? 11 : 16}" fill="${t ? '#22315C' : '#8FA0D0'}">${f.no}</text>
+        <circle cx="${x + bw / 2}" cy="${y + bh - (narrow ? 12 : 16)}" r="${narrow ? 4 : 5.5}" fill="${s?.f ? '#FFD779' : '#4A5688'}"/><circle cx="${x + bw / 2}" cy="${y + bh - (narrow ? 12 : 16)}" r="${narrow ? 1.6 : 2.2}" fill="${s?.f ? '#B47A24' : '#2B3563'}"/></g>`;
+    };
+    const unit = (side) => {
+      const x = side ? W - (narrow ? 6 : 28) - uw : narrow ? 6 : 28, d = narrow ? 5 : 8;
+      const sx = x + pad + 3 * (bw + pad), sy = top + 2 * rh + pad, sh = rh - pad * 2 - 2;
+      const roll = (dx, dy, s) => `<circle cx="${sx + bw * dx}" cy="${sy + sh * dy}" r="${bw * s}" fill="#EADDBE"/><circle cx="${sx + bw * dx}" cy="${sy + sh * dy}" r="${bw * s * 0.45}" fill="#A8926A"/>`;
+      return `<rect x="${x - d}" y="${top - d}" width="${uw + d * 2}" height="${rh * 3 + d * 2 + 20}" fill="#5B3946"/><rect x="${x}" y="${top}" width="${uw}" height="${rh * 3}" fill="#1A1430"/><rect x="${x - d - 3}" y="${top - d - 4}" width="${uw + d * 2 + 6}" height="${d + 2}" rx="2" fill="#8A5A5C"/>
+        ${[1, 2, 3].map((r) => `<rect x="${x}" y="${top + r * rh - 3}" width="${uw}" height="4" fill="#74494F"/>`).join('')}${narrow ? roll(0.3, 0.8, 0.27) + roll(0.75, 0.8, 0.24) + roll(0.5, 0.42, 0.26) : roll(0.2, 0.8, 0.13) + roll(0.48, 0.8, 0.13) + roll(0.76, 0.8, 0.13) + roll(0.34, 0.45, 0.13) + roll(0.62, 0.45, 0.13)}`;
+    };
+    const ww = narrow ? 92 : 178, wt = narrow ? 30 : 34, wb = desk - (narrow ? 26 : 34), wx = cx - ww / 2, r = ww / 2;
+    const arch = (m) => `M${wx - m} ${wb + m}V${wt + r}a${r + m} ${r + m} 0 0 1 ${ww + 2 * m} 0V${wb + m}z`;
+    const sea = wb - (wb - wt) * 0.24, lx = cx + ww * 0.2, u = narrow ? 1 : 1.75, ly = sea + 4;
+    const got = PIECES.filter((p) => isDone(p, a)), os = narrow ? 25 : 58;
+    const items = got.map((p, i) => { const side = i % 2, k = (i / 2) | 0, x0 = side ? W - (narrow ? 6 : 28) - uw : narrow ? 6 : 28; return `<svg x="${x0 + (narrow ? 1 : 26) + k * (uw - (narrow ? 0 : 40)) / 5}" y="${top - os - (narrow ? 8 : 11)}" width="${os}" height="${os}" viewBox="0 0 64 62">${ART[p.section]}</svg>`; }).join('');
+    const lampX = narrow ? 92 : 330, ls = narrow ? 0.72 : 1.15, catS = narrow ? 1 : 1.7, catX = narrow ? 268 : 700, pw = narrow ? 62 : 118;
+    return `<svg class="room" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="${W}" height="${H}" fill="#22305F"/><path d="M0 ${desk * 0.62}H${W}V${desk}H0z" fill="#1B274F"/><rect y="${desk * 0.62 - 3}" width="${W}" height="4" fill="#33447C"/>
+      <path d="${arch(narrow ? 6 : 11)}" fill="#8A5A5C"/><clipPath id="${win}"><path d="${arch(0)}"/></clipPath>
+      <g clip-path="url(#${win})"><rect x="${wx}" y="${wt - 6}" width="${ww}" height="${wb - wt + 10}" fill="${sky[0]}"/><rect x="${wx}" y="${wt + (sea - wt) * 0.45}" width="${ww}" height="${sea - wt}" fill="${sky[1]}" opacity=".55"/><rect x="${wx}" y="${wt + (sea - wt) * 0.72}" width="${ww}" height="${sea - wt}" fill="${sky[1]}" opacity=".7"/>
+        ${night ? [[.2, .22], [.36, .1], [.62, .16], [.84, .34], [.14, .48], [.48, .36]].map(([p, q]) => `<circle cx="${wx + ww * p}" cy="${wt + (sea - wt) * q}" r="${1.1 * u}" fill="#fff"/>`).join('') : ''}<circle cx="${wx + ww * 0.27}" cy="${wt + (sea - wt) * 0.5}" r="${7 * u}" fill="${night ? '#F7EFD2' : hr >= 7 && hr < 17 ? '#FFE28A' : '#FFD0A0'}"/>
+        <rect x="${wx}" y="${sea}" width="${ww}" height="${wb - sea + 4}" fill="${sky[2]}"/><path d="M${wx + 8} ${sea + 9 * u}h${18 * u}M${wx + ww * 0.45} ${sea + 14 * u}h${14 * u}M${wx + 14 * u} ${sea + 19 * u}h${12 * u}" stroke="#fff" stroke-width="${1.2 * u}" opacity=".4"/>
+        <path class="beam" d="M${lx} ${ly - 47 * u}L${wx - 30} ${ly - 66 * u}V${ly - 34 * u}z" fill="#FFE9A8" opacity="${night ? 0.5 : 0.18}"/>
+        <path d="M${lx - 24 * u} ${ly + 4 * u}c${8 * u}-${10 * u} ${40 * u}-${12 * u} ${54 * u} ${2 * u}z" fill="#1B2549"/><path d="M${lx - 6 * u} ${ly - 5 * u}l${2 * u}-${36 * u}h${8 * u}l${2 * u} ${36 * u}z" fill="#F6EEDD"/><path d="M${lx - 5.200 * u} ${ly - 17 * u}h${10.400 * u}l-.5-${9 * u}h-${9.400 * u}z" fill="#C9506A"/><rect x="${lx - 4 * u}" y="${ly - 50 * u}" width="${8 * u}" height="${9 * u}" fill="#FFDF8A"/><path d="M${lx - 6 * u} ${ly - 50 * u}l${6 * u}-${7 * u} ${6 * u} ${7 * u}z" fill="#8E2F47"/></g>
+      <path d="M${cx} ${wt}V${wb}M${wx} ${wt + r * 1.1}H${wx + ww}" stroke="#8A5A5C" stroke-width="${3 * u}"/><rect x="${wx - 14 * u}" y="${wb}" width="${ww + 28 * u}" height="${7 * u}" rx="2" fill="#A4706C"/>
+      ${unit(0)}${unit(1)}${FILES.map(box).join('')}${items}
+      <rect y="${desk}" width="${W}" height="${H - desk}" fill="#6E434C"/><rect y="${desk}" width="${W}" height="${narrow ? 30 : 42}" fill="#A06A60"/><rect y="${desk}" width="${W}" height="3" fill="#C99078"/>
+      <g transform="translate(${cx - pw / 2} ${desk + 5})"><path d="M${pw * 0.1} 0H${pw * 0.86}L${pw} ${pw * 0.32}H0z" fill="#FFF6E0"/><path d="M${pw * 0.2} ${pw * 0.07}h${pw * 0.52}M${pw * 0.17} ${pw * 0.14}h${pw * 0.6}M${pw * 0.14} ${pw * 0.21}h${pw * 0.4}" stroke="#36498A" stroke-width="${narrow ? 1.6 : 2.6}"/><circle cx="${pw * 0.8}" cy="${pw * 0.24}" r="${pw * 0.06}" fill="#C9506A"/></g>
+      ${lit ? `<ellipse class="glow" cx="${lampX}" cy="${desk - 30 * ls}" rx="${narrow ? 150 : 330}" ry="${narrow ? 105 : 190}" fill="url(#lampglow)"/>` : ''}
+      <g transform="translate(${lampX} ${desk + (narrow ? 15 : 22)}) scale(${ls})"><ellipse rx="24" ry="5" cy="1" fill="#000" opacity=".25"/><path d="M-18 0c0-8 36-8 36 0z" fill="#B47A24"/><path d="M-3-6h6v-44h-6z" fill="#EDBB55"/><path d="M-32-48c2-24 14-32 32-32s30 8 32 32z" fill="${lit ? '#4FA38F' : '#2F6A62'}"/><path d="M-26-52c2-15 9-22 18-23-6 5-9 12-10 23z" fill="#fff" opacity="${lit ? 0.45 : 0.15}"/><rect x="-32" y="-50" width="64" height="5" rx="2.500" fill="${lit ? '#FFE9A8' : '#B47A24'}"/></g>
+      <g transform="translate(${catX} ${desk + (narrow ? 15 : 26) - (lit ? 45 : 34) * catS}) scale(${catS})" class="cat">${lit ? CAT.awake : CAT.sleep}</g></svg>`;
+  }
+  // Sayfa genişliği eşiği geçerse sahne yeniden çizilir.
+  const narrowMq = matchMedia('(max-width:700px)');
+  function paintScene(el, a, lit) {
+    if (!el) return;
+    const paint = () => { el.innerHTML = sceneSvg(a, lit, narrowMq.matches); };
+    paint();
+    el._paint = paint;
+    el.onclick = (e) => { const b = e.target.closest('[data-box]'); if (b && me) renderArchive(b.dataset.box); };
+  }
+  $$('[data-mark]').forEach((b) => b.insertAdjacentHTML('afterbegin', mark(b.dataset.mark)));
+  // Giriş sayfasında onarımı yarıda bir oda görünür.
+  paintScene($('#land-scene'), Object.fromEntries(FILES.map((f, i) => [f.skill, { l: [100, 70, 0, 85, 35, 0, 100, 60][(i * 5) % 8], f: i % 3 !== 1 }])), true);
+  narrowMq.addEventListener('change', () => $$('.scene').forEach((el) => el._paint?.()));
+
+  // Vitrin: 10 kayıp eşya; bulunan parçalar renkli, eksikler gölge.
+  const vitrine = (a) => `<ul class="vitrine">${PIECES.map((p) => { const x = pieceSvg(p, a); return `<li class="${x.done ? 'done' : x.got ? 'half' : ''}">${x.html}<b>${esc(p.name)}</b><span>${x.done ? 'tamamlandı' : `${x.got} / ${p.parts.length} parça`}</span></li>`; }).join('')}</ul>`;
+  // Belge küçük resmi: okunan satırlar mürekkepli, silinenler soluk.
+  const docThumb = (l, tone) => `<svg class="thumb" viewBox="0 0 40 50" aria-hidden="true"><path d="M2 2h27l9 9v37H2z" fill="#FBF3DF"/><path d="M29 2l9 9h-9z" fill="#D9C79C"/><path d="M2 2h5v46H2z" fill="${tone}"/>${[13, 19, 25, 31, 37].map((y, i) => { const w = [16, 24, 21, 24, 15][i], on = Math.max(0, Math.min(1, l / 20 - i)) * w; return `<path d="M11 ${y}h${w}" stroke="#DDD0B0" stroke-width="2.600"/>${on ? `<path d="M11 ${y}h${on.toFixed(1)}" stroke="#22315C" stroke-width="2.600"/>` : ''}`; }).join('')}</svg>`;
+  const envelope = (pct) => `<svg class="env" viewBox="0 0 120 100" aria-hidden="true"><path d="M6 40L60 8l54 32v54H6z" fill="#B99763"/>${pct == null ? '' : `<g transform="translate(0 ${Math.round(26 - 0.26 * pct)})"><path d="M18 4h84v60H18z" fill="#FFF8E8"/><path d="M28 14h50M28 23h64M28 32h58" stroke="${pct ? '#36498A' : '#DDD0B0'}" stroke-width="3"/></g>`}<path d="M6 40l54 34 54-34v54H6z" fill="#E6D0A2"/><path d="M6 94l46-31 8 5 8-5 46 31z" fill="#D8BD88"/>${pct == null ? '<path d="M6 40h108L60 76z" fill="#EFDDB6"/><circle cx="60" cy="68" r="14" fill="#8E2F47"/><circle cx="60" cy="67" r="13" fill="#C9506A"/><path d="M54 72V62l6 6 6-6v10" fill="none" stroke="#8E2F47" stroke-width="3"/>' : ''}</svg>`;
+  // Bulunan eşya sahnesi
+  const foundHtml = (art, title, text) => `<div class="foundbox" role="status"><span class="rays" aria-hidden="true"></span>${art}<b>${title}</b><p>${text}</p></div>`;
+
+  async function renderArchive(open) {
+    show('archive');
+    const box = $('#v-archive');
+    box.innerHTML = '<div class="skeleton" style="height:320px"></div>';
+    const seq = viewSeq;
+    let m, rep;
+    try { [m, rep] = await Promise.all([api('GET', '/api/me'), api('GET', '/api/report')]); } catch (err) { return alive(seq) && errBox(box, err.message, () => renderArchive(open)); }
+    if (!alive(seq)) return;
+    me = m;
+    const a = archOf(rep), rk = rankOf(me.lines);
+    archSave(a);
+    const stat = Object.fromEntries(rep.weak.map((w) => [w.skill, w]));
+    const got = FILES.filter((f) => a[f.skill]?.f).length;
+    // Sınava yetişme: dosya başına 12 doğru gerekir (archive.js FULL_RIGHT); testler yaklaşık %70 doğruya göre seçildiğinden
+    // soru sayısına çevrilip son iki haftanın temposuyla karşılaştırılır.
+    const need = Math.ceil(FILES.reduce((s, f) => s + Math.max(0, 12 - (stat[f.skill]?.correct ?? 0)), 0) / 0.7);
+    const pace = (rep.week.current.answered + rep.week.previous.answered) / (rep.week.previous.answered ? 2 : 1);
+    const left = rep.examPlan?.daysLeft;
+    const weeks = pace ? Math.ceil(need / pace) : null;
+    const eta = !need ? 'Bütün dosyalar için yeterince soru çözdün; kalan, solgun olanları koyulaştırmak.'
+      : weeks == null ? `Bütün dosyaları açmak için yaklaşık ${need} soru daha gerekiyor.`
+      : `Bütün dosyaları açmak için yaklaşık ${need} soru daha gerekiyor: bu tempoyla yaklaşık ${weeks} hafta.${left == null ? '' : weeks * 7 <= left ? ` Sınava ${left} gün var, yetişiyor.` : need / Math.max(1, left / 7) > 200 ? ` Sınava ${left} gün var: hepsini açmaya çalışma, önerilen dosyalarla ilerle.` : ` Sınava ${left} gün var; yetişmek için haftada ${Math.ceil(need / Math.max(1, left / 7))} soru gerekiyor.`}`;
+    box.innerHTML = `<div class="scene" id="a-scene"></div>
+      <div class="arch-top">
+        <div class="sheet"><b class="huge num">%${archPct(a)}</b><span class="muted">arşiv okunuyor</span></div>
+        <div class="sheet"><b class="huge num">${got}<small>/22</small></b><span class="muted">kayıp parça bulundu</span></div>
+        <div class="sheet"><b class="huge">${esc(rk.name)}</b><span class="muted"><span class="num">${rk.lines ?? 0}</span> satır onardın${rk.next ? ` · ${rk.next[1]} için ${rk.next[0] - rk.lines} satır` : ''}</span>${rk.next ? `<div class="meter"><i style="width:${Math.round((100 * (rk.lines - rk.from)) / (rk.next[0] - rk.from))}%"></i></div>` : ''}</div>
+      </div>
+      <h1>Silinen Arşiv</h1>
+      <p class="lede">Selkery adasının arşivinde yazılar siliniyor ve nedenini kimse bilmiyor. Sen yeni çevirmensin: bir konuyu öğrendikçe o konunun kutusu renklenir ve dosyası okunur, uzun süre bakmazsan yeniden solar.</p>
+      <p class="note" style="margin:0 0 28px">${eta}</p>
+      <div class="cab"><div class="cab-h"><div><h2>Kayıp eşyalar</h2><p>Dosyası %60 okununca parçası bulunur ve bir daha kaybolmaz.${me.placed ? ' Çevirmen kartını açılışta aldın.' : ''}</p></div></div>${vitrine(a)}</div>
+      <h2>Dosyalar</h2>
+      <div class="files">${FILES.map((f) => { const s = stat[f.skill], l = s?.legible ?? 0; return `
+        <details class="file" data-file="${f.skill}" ${open === f.skill ? 'open' : ''}><summary>
+          ${docThumb(l, TONE[f.section])}<span class="ft"><b><span class="num">${f.no}.</span> ${esc(f.title)}</b><span class="small muted">${esc(f.topic)}${s?.fading ? ' · <span class="fading">soluyor</span>' : ''}${s?.found ? ' · parça bulundu' : ''}</span></span>
+          <span class="fp num">%${l}</span></summary>
+          <div class="fb"><span class="head">Selkery Arşivi, dosya ${f.no}</span>${l >= 90 ? '<span class="damga">Onarıldı</span>' : ''}${fadedText(f.text, l)}${l >= 90 ? `<p class="tr">${esc(f.tr)}</p>` : `<p class="note" style="margin:10px 0 0">${s ? `${s.n} cevap verdin. Dosya %90 okununca Türkçesi de açılır.` : 'Bu konudan soru çözünce ilk kelimeler belirecek.'}</p>`}
+          <div class="actions"><button class="btn" data-fix="${f.skill}">${s?.fading ? 'Yeniden koyulaştır' : 'Bu dosyayı onar'}</button></div></div></details>`; }).join('')}</div>`;
+    paintScene($('#a-scene'), a, rep.habit.activeToday);
+    $$('[data-fix]', box).forEach((b) => (b.onclick = () => startStudy({ skill: b.dataset.fix })));
+    if (open) $(`[data-file="${open}"]`, box)?.scrollIntoView({ block: 'center' });
+  }
+
+  // Test bitince: o konunun dosyasında ne açıldı, yeni parça bulundu mu? Yanıt gelmezse sessizce geçer.
+  async function showRestored(el, skills) {
+    const was = archLast();
+    let rep;
+    try { rep = await api('GET', '/api/report'); } catch { return; }
+    if (!el.isConnected || !rep.weak.length || rep.weak[0].legible == null) return;
+    const now = archOf(rep), prev = was ?? now;
+    archSave(now);
+    const changed = FILES.filter((f) => skills.includes(f.skill) && now[f.skill]);
+    if (!changed.length) return;
+    const found = FILES.filter((f) => now[f.skill]?.f && !prev[f.skill]?.f);
+    const one = changed.reduce((x, y) => ((now[y.skill].l - (prev[y.skill]?.l ?? 0)) > (now[x.skill].l - (prev[x.skill]?.l ?? 0)) ? y : x));
+    const l = now[one.skill].l, b = prev[one.skill]?.l ?? 0;
+    const up = changed.filter((f) => now[f.skill].l > (prev[f.skill]?.l ?? 0)).length;
+    const r1 = now._sk?.[one.skill], r0 = prev._sk?.[one.skill];
+    const moved = changed.length === 1 && r0 != null && r1 != null ? [`${one.topic} seviyen`, r0, r1] : prev._lv != null && now._lv != null ? ['Genel seviyen', prev._lv, now._lv] : null;
+    el.innerHTML = `${moved ? `<p class="moved">${esc(moved[0])} <b class="num">${moved[1] === moved[2] ? moved[2] : `${moved[1]} → ${moved[2]}`}</b>${moved[2] > moved[1] ? ' Sıradaki testin biraz daha zor başlayacak.' : moved[2] < moved[1] ? ' Sıradaki testin biraz daha kolay başlayacak.' : ''}</p>` : ''}${found.map((f) => { const p = PIECES.find((x) => x.section === f.section), x = pieceSvg(p, now); return foundHtml(x.html, x.done ? `${esc(p.name)} tamamlandı` : 'Kayıp bir parça buldun', `${esc(f.topic)} dosyasından çıktı: ${esc(p.name)}, ${x.got} / ${p.parts.length} parça.`); }).join('')}
+      <div class="sheet field restored"><div class="top"><h2>Dosya ${one.no}: ${esc(one.title)}</h2><b class="num">${l !== b ? `%${b} → ` : ''}%${l}</b></div>
+      ${l > b ? `<span class="damga">+%${l - b}</span>` : ''}${fadedText(one.text, l, Math.min(b, l))}
+      <p class="note">${l > b ? 'Koyu görünen kelimeler bu çalışmayla geri geldi.' : l < b ? 'Bu kez yazı biraz soldu. Bu konudan doğru yaptıkça geri gelir.' : 'Okunurluk değişmedi.'}${up > 1 ? ` Toplam ${up} dosya koyulaştı.` : ''}</p>
+      <div class="actions"><button class="link" data-arch>Arşivde aç</button></div></div>`;
+    $('[data-arch]', el).onclick = () => renderArchive(one.skill);
+  }
+
+  // Seviye cetveli: kullanıcının Elo'su, testlerin tırmandığı aralık (yds-ai src/core/select.js LADDER) ve iki hedef çizgisi.
+  const LADDER = [-200, 50];
+  function levelHtml(lv, target) {
+    if (!lv) return '';
+    if (!lv.measured) return `<div class="lv"><h2>Seviyen henüz belli değil</h2><p class="small muted">Birkaç soru çözünce burada görünecek.</p></div>`;
+    const at = (x) => Math.min(100, Math.max(0, ((x - 800) / 900) * 100)).toFixed(1);
+    const [a, b] = LADDER.map((o) => lv.general + o);
+    return `<div class="lv"><h2>Seviyen <span class="num">${lv.general}</span>${lv.settled ? '' : ' <span class="tag">tahmini</span>'}</h2>
+      <div class="lvbar" role="img" aria-label="Seviyen ${lv.general}. Sınavın tipik sorusu ${lv.exam}, ${target} puan için gereken yaklaşık ${lv.target}."><i class="climb" style="left:${at(a)}%;width:${(at(b) - at(a)).toFixed(1)}%"></i><i class="tick" style="left:${at(lv.exam)}%"></i><i class="tick goal" style="left:${at(lv.target)}%"></i><i class="me" style="left:${at(lv.general)}%"></i></div>
+      <ul class="lvkey"><li><i class="climb"></i>testlerin <span class="num">${a}</span> ile <span class="num">${b}</span> arasında tırmanır</li><li><i class="tick"></i>sınavın tipik sorusu <span class="num">${lv.exam}</span></li><li><i class="tick goal"></i>${target} puan için yaklaşık <span class="num">${lv.target}</span></li></ul>
+      ${lv.settled ? '' : '<p class="small muted">İlk günlerde her testle yerine oturur.</p>'}</div>`;
+  }
+
+  // Bugün, Çalış ve İlerleme aynı veriden dolar; view yalnız hangisinin göründüğünü seçer.
+  const renderDash = () => renderPanels('dash');
+  async function renderPanels(view) {
+    show(view);
     let m, rep;
     const seq0 = viewSeq;
     try { [m, rep] = await Promise.all([api('GET', '/api/me'), api('GET', '/api/report')]); }
-    catch (err) { return alive(seq0) && errBox($('#d-today'), err.message, renderDash); }
+    catch (err) { return alive(seq0) && errBox($({ dash: '#d-today', practice: '#d-pick', progress: '#d-goal' }[view]), err.message, () => renderPanels(view)); }
     me = m;
     updateDueBadge(me.dueWords);
     if (!alive(seq0)) return;
@@ -1369,44 +1824,56 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const canDaily = !fresh && !day.finished;
     const canPlace = me.placed === false && !me.realScores.length && rep.answered < 10 && !isDown();
 
+    const arch = archOf(rep), rk = rankOf(me.lines), h = rep.habit;
+    if (!archLast()) archSave(arch);
+    setStreak(h);
+    const dueReview = Math.min(rep.review.due, dailyMax().review), dueWords = Math.min(me.dueWords, DAILY_MAX.group);
+    const steps = [
+      ['review', 'Lekeli sayfaları temizle', dueReview ? `${dueReview} eski yanlış` : 'bekleyen yanlış yok'],
+      ['words', 'Solan kelimeleri koyulaştır', dueWords ? `${dueWords} kelime` : 'bekleyen kelime yok'],
+      ['test', 'Bir dosya onar', `${dailyMax().test} soru`],
+    ];
+    const mins = Math.max(3, Math.round(dueReview * 0.8 + dueWords * 0.25 + dailyMax().test * 1));
+    const DOW = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+    const DAY_TR = { done: 'çalışıldı', rest: 'dinlenme', miss: 'boş', today: 'bugün', next: '' };
+    paintScene($('#d-scene'), arch, h.activeToday);
     $('#d-today').innerHTML = `
-      <span class="label">Bugün</span>
-      <h2 style="margin:10px 0 8px">${fresh ? 'İlk testin seni bekliyor' : 'Sıradaki testin hazır'}</h2>
-      <p class="why">${fresh
-        ? `İlk testler seni tanımak için: ${size} soruluk testlerle konuları tek tek yoklarız. Ara verip döndüğünde ilk 3 soru ısınmadır, ölçüme girmez.`
-        : `Son cevaplarına bakarak seçtik.`}</p>
-      <p class="coach" id="d-next" style="margin:12px 0 4px" hidden></p>
-      <p class="small faint" style="margin:0">Haftada ${p.weekly_minutes} dk ayırdın: yaklaşık ${sessions} oturum × ${perSession} dk.</p>
-      ${canDaily ? '<p class="small muted" style="margin:10px 0 0"><b>Günün 10 dakikası:</b> hata tekrarı, kelime ve 5 soruluk test art arda gelir.</p>' : day.finished ? '<p class="small" style="margin:10px 0 0;color:var(--good)">✓ Bugünün 10 dakikası tamam</p>' : ''}
-      ${fresh ? '' : habitLine(rep.habit)}${(setStreak(rep.habit), '')}
+      <h1>${fresh ? 'Arşive hoş geldin' : day.finished ? 'Bugünün işi bitti' : 'Bugünün işi'}</h1>
+      <p class="why">${fresh ? canPlace ? 'Masada sana bırakılmış silik bir mektup var. Onu okumaya çalışırken seviyeni de anlayacağız: 8 kısa soru, yaklaşık 3 dakika. Deneme sınavı değil.' : `Bu arşivde okunmayan yazılar siliniyor. Soru çözdükçe dosyaları onaracaksın. İlk testler ${size} soruluk.`
+        : day.finished ? 'Üç adımı da tamamladın. Yarın yeni bir plan hazır olacak.' : `Üç adım, yaklaşık ${mins} dakika.`}</p>
+      ${fresh ? '' : `<ol class="route">${steps.map(([k, label, what]) => `<li class="${k in day.steps ? 'done' : ''}"><span class="stp" aria-hidden="true">${mark({ review: 'stain', words: 'word', test: 'file' }[k])}${k in day.steps ? '<i class="tickd">✓</i>' : ''}</span><span>${label}</span><span class="small muted">${k in day.steps ? 'tamam' : what}</span></li>`).join('')}</ol>`}
       <div class="actions">
-        ${canPlace ? '<button class="btn" id="start-place">Seviyeni bul · 12 soru</button>' : ''}
-        ${canDaily ? `<button class="btn ${canPlace ? 'ghost' : ''}" id="start-daily">${Object.keys(day.steps).length ? 'Günün 10 dakikasına devam et' : 'Günün 10 dakikası'}</button>` : ''}
-        <button class="btn ${canPlace || canDaily ? 'ghost' : ''}" id="start">${fresh ? 'İlk teste başla' : 'Teste başla'}</button>
-        ${rep.review.due ? `<button class="btn ghost" id="start-review">${rep.review.due} soru tekrar</button>` : ''}
-        ${me.dueGroups ? `<button class="btn ghost" id="start-vocab">${me.dueGroups} grup kelime tekrarı</button>` : ''}
-      </div>`;
+        ${canPlace ? '<button class="btn big" id="start-place">' + (fresh ? 'Mektubu aç' : 'Seviyeni bul · 8 soru') + '</button>' : ''}
+        ${canDaily ? `<button class="btn ${canPlace ? 'ghost' : 'big'}" id="start-daily">${Object.keys(day.steps).length ? 'Kaldığın yerden sürdür' : 'Başla'}</button>` : ''}
+        <button class="${canPlace || canDaily ? 'link' : 'btn big'}" id="start">${fresh ? (canPlace ? 'Atla, doğrudan başla' : 'İlk dosyayı aç') : canDaily ? 'Yalnız test çöz' : 'Bir dosya daha onar'}</button>
+      </div>
+      <p class="small muted" id="d-next" style="margin:16px 0 0" hidden></p>`;
     $('#start').onclick = () => startStudy();
     if (canPlace) $('#start-place').onclick = renderPlacement;
     if (canDaily) $('#start-daily').onclick = startDaily;
-    if ($('#start-review')) $('#start-review').onclick = startReview;
-    if ($('#start-vocab')) $('#start-vocab').onclick = renderWords;
     const seq = viewSeq;
-    api('GET', '/api/next?peek=1').then((n) => {
+    if (view === 'dash') api('GET', '/api/next?peek=1').then((n) => {
       if (!alive(seq) || n.exhausted || !n.step) return;
       const el = $('#d-next');
-      const what = n.step.phase === 'brief' ? 'önce 1 dakikalık konu anlatımı, sonra test' : n.step.phase === 'diagnose' ? `${n.size} soruluk yoklama testi` : `${n.size} soruluk test`;
-      el.innerHTML = `<span class="label" style="flex:none;padding-top:3px">Sırada</span><span><b>${esc(n.step.skillLabel)}</b> · ${what}. ${esc(n.step.reason)}</span>`;
+      el.innerHTML = `Sıradaki dosya <b style="color:var(--ink)">${esc(FILE[n.step.skill]?.title ?? '')}</b> (${esc(n.step.skillLabel)}). ${esc(n.step.reason)}`;
       el.hidden = false;
     }).catch(() => {});
 
-    $('#d-ledger').innerHTML = `<div class="field" style="padding-bottom:12px"><span class="label">Aday kartı</span><span class="small muted" style="word-break:break-all">${esc(me.email)}</span></div>
+    $('#d-ledger').innerHTML = `${levelHtml(rep.levels, p.target_score)}
+      <div class="weekbox"><h2>${h.streak ? `<span class="num">${h.streak}</span> gün seri` : 'Seri bugün başlar'}</h2>
+        ${h.week ? `<ol class="days">${h.week.map((d, i) => `<li class="${d}"><span class="bub ${d === 'done' ? 'fill' : ''}" aria-label="${DOW[i]} ${DAY_TR[d]}">${d === 'done' ? '✓' : d === 'rest' ? '–' : ''}</span>${DOW[i]}</li>`).join('')}</ol>
+        <p class="small muted">${h.restLeft ? 'Bir gün ara versen de serin bozulmaz.' : 'Dinlenme gününü kullandın; seriyi korumak için her gün bir soru yeter.'}</p>` : ''}</div>
       <div class="ledger">
-        <div><b>${p.target_score}</b><span>hedef puan</span></div>
         <div><b>${days != null && days >= 0 ? days : '–'}</b><span>${days != null && days >= 0 ? 'gün kaldı' : 'sınav tarihi yok'}</span></div>
-        <div><b>${rep.answered}</b><span>cevap</span></div>
-        <div><b>${me.deckSize}</b><span>kelime toplandı</span></div>
+        <div><b>${p.target_score}</b><span>hedef puan</span></div>
       </div>`;
+    $('#d-arch').innerHTML = `<div class="cab"><div class="cab-h"><div><h2>Kayıp eşyalar</h2><p>${FILES.filter((f) => arch[f.skill]?.f).length}/22 parça bulundu · arşivin %${archPct(arch)} kadarı okunuyor · ${esc(rk.name)}</p></div><button class="btn ghost" id="go-arch">Arşive gir</button></div>${vitrine(arch)}</div>`;
+    $('#go-arch').onclick = () => renderArchive();
+    const fading = rep.weak.filter((w) => w.fading).slice(0, 3);
+    $('#d-fading').hidden = !fading.length;
+    $('#d-fading').innerHTML = fading.length ? `<h2>Solmaya başlayan dosyalar</h2><div class="actions" style="margin:0">${fading.map((w) => `<button class="btn ghost" data-fade="${esc(w.skill)}">${esc(w.label)} · %${w.legible}</button>`).join('')}</div>` : '';
+    $$('[data-fade]').forEach((b) => (b.onclick = () => startStudy({ skill: b.dataset.fade })));
+    $('#hub-due').textContent = rep.review.due ? `${rep.review.due} soru tekrar bekliyor` : 'Yanlışların ve emin olmadıkların';
 
     // imza: hedefin 80 baloncuklu cevap kâğıdı
     const plan = rep.plan;
@@ -1449,9 +1916,9 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     $$('[data-wk-skill]').forEach((b) => (b.onclick = () => startStudy({ skill: b.dataset.wkSkill })));
 
     $('#d-weak').innerHTML = `<span class="label">Konu haritası</span>` + (rep.weak.length ? `<ul class="list">${rep.weak.map((w) => `
-      <li><div class="top"><span>${esc(w.label)}</span><span class="small muted num">${w.enoughData ? `%${pct(w.now)}${w.n > RECENT ? ` <span class="trend ${trend(w)}">${ARROW[trend(w)]} genel %${pct(w.accuracy)}</span>` : ''}` : 'veri az'} · ${w.n} soru</span></div>
+      <li><div class="top"><span>${esc(w.label)}${rep.levels ? ` <span class="small muted">seviye <span class="num">${rep.levels.skills[w.skill]}</span></span>` : ''}</span><span class="small muted num">${w.enoughData ? `%${pct(w.now)}${w.n > RECENT ? ` <span class="trend ${trend(w)}">${ARROW[trend(w)]} genel %${pct(w.accuracy)}</span>` : ''}` : 'veri az'} · ${w.n} soru</span></div>
       <div class="meter ${w.enoughData ? '' : 'low'}"><i style="width:${w.enoughData ? pct(w.now) : 100}%"></i>${w.enoughData && w.n > RECENT ? `<b class="past" style="left:${pct(w.accuracy)}%" title="Genel ortalama"></b>` : ''}</div></li>`).join('')}</ul>
-      <p class="note">Şu anki başarına (son ${RECENT} cevap) göre en zayıftan güçlüye. Çizgi genel ortalamayı gösterir. Yorum için en az 5 cevap gerekir.</p>` : `<p class="empty">Test çözdükçe hangi konuda güçlü, hangisinde zayıf olduğun burada görünür.</p>`);
+      <p class="note">Yüzde, sınav düzeyinde bir soruyu doğru yapma olasılığının tahminidir: zor soruyu bilmek kolayı bilmekten çok sayılır. Son ${RECENT} cevaba göre en zayıftan güçlüye. Çizgi genel ortalamayı gösterir. Yorum için en az 5 cevap gerekir.</p>` : `<p class="empty">Test çözdükçe hangi konuda güçlü, hangisinde zayıf olduğun burada görünür.</p>`);
 
     $('#d-traps').innerHTML = `<span class="label">Düştüğün tuzaklar</span>` + (rep.traps.length ? `<ul class="list">${rep.traps.map((t) => `
       <li><div class="top"><span>${esc(t.label)}</span><span class="small muted">yanlışlarının %${pct(t.share)} · ${t.count} kez · ${esc(t.confidence)}</span></div>
@@ -1488,18 +1955,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       : `<p class="empty">${p.exam_date ? 'Sınav tarihin geçmiş görünüyor. Yeni tarihi girersen plan yeniden çıkar.' : 'Sınav tarihini girersen kalan haftalara bölüm bölüm plan çıkarırız.'}</p><div class="actions"><button class="btn ghost" id="plan-edit">Sınav tarihini gir</button></div>`);
     if ($('#plan-edit')) $('#plan-edit').onclick = openOnboard;
 
-    $('#d-connect').innerHTML = `<span class="label">Bağlaç atölyesi</span>
-      <p class="muted" style="margin:0">Cümle tamamlama, cloze ve paragraf sorularının çoğu bağlaçla çözülür. Anlam grubunu ve yapısını (bağlaç mı, edat mı) 10 saniyelik turlarla çalış.</p>
-      <div class="actions"><button class="btn ghost" id="go-connect">Atölyeye gir</button></div>`;
-    $('#go-connect').onclick = renderConnect;
     renderPick();
-
-    $('#d-vocab').innerHTML = `<span class="label">Kelimeler</span>
-      <p style="margin:0"><b class="num" style="font:700 30px/1 var(--display)">${me.dueGroups}</b> <span class="muted">grup bugün tekrar bekliyor · toplam ${me.deckSize} kelime</span></p>
-      <p class="note">Soruyu çözdükten sonra bilmediğin kelimeye çift tıkla, buraya düşer. Biriktirdiklerini grupla; kaç gün arayla tekrar edeceğini sen seç.</p>
-      <div class="actions"><button class="btn ghost" id="go-vocab">Kelimelere git</button><button class="link small" id="add-core">Çekirdek listeden 10 kelime ekle</button></div>`;
-    $('#go-vocab').onclick = renderWords;
-    $('#add-core').onclick = addCore;
 
   }
 
@@ -1528,7 +1984,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const goal = h.goalMinutes;
     el.hidden = false;
     el.classList.toggle('idle', !h.activeToday);
-    el.innerHTML = `<b class="num">${h.streak}</b>gün<span class="tm"> · <span class="num">${h.streakMinutes ?? 0}</span> dk</span><span class="sl">/</span>bugün <span class="num">${h.todayMinutes}${goal ? `/${goal}` : ''}</span> dk`
+    el.innerHTML = `<b class="num">${h.streak}</b>gün<span class="tm"> · <span class="num">${h.streakMinutes ?? 0}</span> dk</span><span class="sl">/</span><span class="td">bugün <span class="num">${h.todayMinutes}${goal ? `/${goal}` : ''}</span> dk</span>`
       + (goal ? `<span class="bar"><i style="width:${Math.min(100, Math.round((h.todayMinutes / goal) * 100))}%"></i></span>` : '');
     el.title = (h.streak ? `${h.streak} gündür her gün en az bir soru çözdün; bu günlerde soru başında ${h.streakMinutes ?? 0} dakika geçti.` : 'Henüz seri yok: bugün çözdüğün bir soru seriyi başlatır.')
       + (h.streak && !h.activeToday ? ' Bugün bir soru çözersen seri sürer.' : '')
@@ -1663,7 +2119,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     try {
       const r = await api('POST', '/api/vocab/core', { count: 10 });
       toast(r.added ? `${r.added} kelime eklendi` : 'Çekirdek listedeki tüm kelimeler zaten kelimelerinde');
-      if (r.added) $('#v-vocab').hidden ? renderDash() : renderWords();
+      if (r.added) renderWords();
     } catch (err) { toast(err.message); }
   }
 
@@ -1724,10 +2180,12 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     runTest({ ...data, opts });
   }
 
-  // ---------- günün 10 dakikası ----------
-  // Hata tekrarı → kelime → 5 soruluk test, art arda. Biten adım o gün için saklanır; yarıda bırakılırsa kalan adımdan sürer.
-  const DAILY = [['review', 'Hata tekrarı'], ['words', 'Kelime'], ['test', 'Kısa test']];
-  const DAILY_MAX = { review: 5, words: 10, group: 15 };
+  // ---------- bugünün işi ----------
+  // Hata tekrarı → kelime → kısa test, art arda. Biten adım o gün için saklanır; yarıda bırakılırsa kalan adımdan sürer.
+  const DAILY = [['review', 'Lekeli sayfalar'], ['words', 'Solan kelimeler'], ['test', 'Dosya onarımı']];
+  const DAILY_MAX = { words: 10, group: 15 };
+  // Plan, haftalık süre hedefinin günlük payına göre büyür.
+  const dailyMax = () => (me?.profile?.weekly_minutes >= 140 ? { review: 8, test: 10 } : { review: 5, test: 5 });
   const dailyKey = () => `yds-daily:${me?.email ?? ''}`;
   const trDay = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); // worker core/vocab.js dayOf ile aynı
   function dailyState() {
@@ -1744,7 +2202,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   function paintDaily(now) {
     const { steps } = dailyState();
     $('#daily').hidden = false;
-    $('#daily .wrap').innerHTML = `<span>Günün 10 dakikası</span>${DAILY.map(([k, label], i) => (k in steps ? `<span class="ok">✓ ${label}</span>` : k === now ? `<b aria-current="step">${i + 1}. ${label}</b>` : `<span>${i + 1}. ${label}</span>`)).join('')}`;
+    $('#daily .wrap').innerHTML = `${DAILY.map(([k, label], i) => (k in steps ? `<span class="ok">✓ ${label}</span>` : k === now ? `<b aria-current="step">${i + 1}. ${label}</b>` : `<span>${i + 1}. ${label}</span>`)).join('')}`;
   }
   async function startDaily() {
     show('study');
@@ -1752,7 +2210,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const seq = viewSeq;
     const id = DAILY.map(([k]) => k).find((k) => !(k in dailyState().steps));
     if (!id) return renderDailyEnd();
-    if (id === 'test') return startStudy({ size: 5, daily: true });
+    if (id === 'test') return startStudy({ size: dailyMax().test, daily: true });
     box.innerHTML = '<div class="skeleton" style="height:300px"></div>';
     let d;
     try { d = await api('GET', id === 'review' ? '/api/mistakes?due=1&fresh=1' : '/api/words'); } catch (err) { return alive(seq) && errBox(box, err.message, startDaily); }
@@ -1761,7 +2219,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     if (id === 'review') {
       if (!d.items.length) return done(null);
       show('mistakes'); paintDaily(id);
-      return runRetry(d.items.slice(0, DAILY_MAX.review), done);
+      return runRetry(d.items.slice(0, dailyMax().review), done);
     }
     // Vadesi gelmiş kelimesi az olan grup, bekleyen kelimeleriyle çalışılır (planı ilerlesin). Yoksa zorlanılanlar ve büyük gruplardan
     // en çok 10 kelime; bu, grupların planını değiştirmez.
@@ -1770,7 +2228,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const small = due.find((g) => of(g).length <= DAILY_MAX.group);
     const some = [...new Set([...d.words.filter((w) => w.hard > 0), ...due.flatMap(of)])].slice(0, DAILY_MAX.words);
     if (!small && !some.length) return done(null);
-    small ? studyGroup(small, of(small), d.today, 'card', d.words, done) : studyGroup({ id: null, name: 'Günün kelimeleri', reps: 1 }, some, d.today, 'card', d.words, done);
+    small ? studyGroup(small, of(small), d.today, 'mix', d.words, done) : studyGroup({ id: null, name: 'Günün kelimeleri', reps: 1 }, some, d.today, 'mix', d.words, done);
     paintDaily(id);
   }
   function renderDailyEnd() {
@@ -1782,15 +2240,17 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       test: (x) => `Testte <b class="num">${x.ok}/${x.n}</b> doğru`,
     };
     const none = { review: 'Tekrar vakti gelen yanlışın yoktu', words: 'Bugün bekleyen kelimen yoktu', test: 'Çözülecek yeni soru kalmamıştı' };
-    $('#v-study').innerHTML = `<div class="sheet field"><span class="label">Günün 10 dakikası</span><h2>Bugünlük tamam</h2>
+    $('#v-study').innerHTML = `<div class="sheet field"><h1>Bugünlük tamam</h1>
       <ul class="list">${DAILY.map(([k]) => `<li>${steps[k] ? text[k](steps[k]) : `<span class="muted">${none[k]}</span>`}</li>`).join('')}</ul>
-      <div class="actions"><button class="btn" id="dl-dash">Bugün ekranına dön</button><button class="btn ghost" id="dl-more">Bir test daha çöz</button></div></div>`;
+      <div class="actions"><button class="btn" id="dl-dash">Bugün ekranına dön</button><button class="link" id="dl-more">Bir test daha çöz</button></div></div>`;
     $('#dl-dash').onclick = renderDash; $('#dl-more').onclick = () => startStudy();
     $('#dl-dash').focus({ preventScroll: true });
     refreshStreak(true);
   }
 
   // Yerleştirme testi: her cevap bir sonraki sorunun zorluğunu belirler; doğru/yanlış test bitene kadar söylenmez.
+  // Açılış mektubu: cevap doğru da olsa yanlış da olsa her soruda biraz daha okunur, sonucu sezdirmez.
+  const LETTER = ['Dear translator, if you can read this line, the ink has started to trust you. The rest of the archive is in worse condition. I have left your card in the drawer. Begin with the easy pages, and let the difficult ones come to you. A. M.', 'Sevgili çevirmen, bu satırı okuyabiliyorsan mürekkep sana güvenmeye başladı. Kartını çekmeceye bıraktım. Kolay sayfalardan başla, zor olanlar sana gelsin.'];
   function renderPlacement() {
     show('study');
     const box = $('#v-study');
@@ -1803,19 +2263,22 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       try { d = await api('POST', '/api/placement', { answers }); } catch (err) { return alive(seq) && errBox(box, err.message, ask); }
       if (!alive(seq)) return;
       if (d.done) {
-        const text = { up: 'Ortalama başlangıcın üstündesin: testlerin daha zor sorularla açılacak.', down: 'Testlerin daha kolay sorularla açılacak ve sen ilerledikçe zorlaşacak.', same: 'Testlerin orta seviyeden açılacak.' }[d.start] ?? 'Seviyen zaten belirlenmiş.';
-        box.innerHTML = `<div class="sheet result-hero">${d.total ? `<div><span class="label">Seviye testi bitti</span><div class="big" style="margin-top:8px">${d.correct}<span class="faint" style="font-size:.5em">/${d.total}</span></div></div>` : ''}
-          <p class="muted" style="flex:1;min-width:220px;margin:0">${text} Sorular cevabına göre zorlaştığı için yarısını yapmak olağandır; bu sonuç YDS puanı tahmini değildir.</p></div>
-          <div class="actions"><button class="btn" id="pl-go">İlk teste başla</button><button class="btn ghost" id="pl-dash">Bugün ekranına dön</button></div>`;
+        if (!d.total) { me.placed = true; return renderDash(); } // başka cihazda zaten yapılmış
+        archSave({ _lv: d.level });
+        box.innerHTML = `<div class="sheet field restored"><h1 class="h-sm">Mektup okundu</h1>${fadedText(LETTER[0], 100, 88)}<p class="tr">${esc(LETTER[1])}</p></div>
+          <div class="foundbox"><span class="rays" aria-hidden="true"></span><div class="idcard"><span class="bar">Selkery Arşivi</span><div class="in"><svg viewBox="0 0 70 82" aria-hidden="true"><path d="M12 82c0-20 8-29 23-29s23 9 23 29z" fill="#C9506A"/><circle cx="35" cy="34" r="16" fill="#F3C9A0"/><path d="M18 33c-2-20 34-24 35 0-6-1-10-4-12-9-5 6-13 9-23 9z" fill="#3A2530"/><circle cx="29" cy="37" r="5" fill="none" stroke="#22253A" stroke-width="2"/><circle cx="41" cy="37" r="5" fill="none" stroke="#22253A" stroke-width="2"/></svg><div><b>Çevirmen</b><small>Tahmini seviye <span class="num">${d.level}</span></small><small>A. Merrin onayıyla</small></div></div></div><b>Çevirmen kartını buldun</b><p>Koleksiyonunun ilk parçası.</p></div>
+          <div class="sheet field"><h2>Tahmini seviyen <span class="num">${d.level}</span></h2><p class="muted" style="margin:0">Testlerin bunun biraz altından, <span class="num">${d.level + LADDER[0]}</span> civarından başlayıp her soruda bir basamak zorlaşacak. ${d.total} soruyla bulunan kaba bir tahmin bu; ilk günlerde her testle yerine oturur. YDS puanı değildir.</p></div>
+          <div class="actions"><button class="btn big" id="pl-go">İlk dosyayı aç</button><button class="link" id="pl-dash">Bugün ekranına dön</button></div>`;
         $('#pl-go').onclick = () => startStudy(); $('#pl-dash').onclick = renderDash;
         $('#pl-go').focus({ preventScroll: true });
         return;
       }
       const it = d.item;
-      box.innerHTML = `<div class="qhead"><span class="qno">${d.index + 1}</span><div class="qmeta"><span class="label">Seviye testi · ${d.index + 1} / ${d.total}</span><span class="small faint">Bilmediğinde tahmin etme, "Bilmiyorum" de: seviyen daha doğru çıkar.</span></div></div>
+      box.innerHTML = `<div class="qhead"><span class="qno">${d.index + 1}</span><div class="qmeta"><span class="label">Açılış · ${d.index + 1} / ${d.total}</span><span class="small faint">Bilmediğinde tahmin etme, "Bilmiyorum" de.</span></div></div>
+        <div class="letter">${fadedText(LETTER[0], Math.round((100 * d.index) / d.total), Math.round((100 * Math.max(0, d.index - 1)) / d.total))}</div>
         ${passageHtml({ ...it, sentences: [] }, false)}<p class="stem">${gaps(esc(it.stem))}</p>
         <div class="opts" role="group" aria-label="Şıklar">${optsHtml(it.options)}</div>
-        <div class="actions"><button class="btn ghost" id="pl-skip">Bilmiyorum</button><button class="link small" id="pl-quit">Vazgeç</button></div>`;
+        <div class="actions"><button class="btn ghost" id="pl-skip">Bilmiyorum</button><button class="link small" id="pl-quit">Atla</button></div>`;
       let picked = false;
       const pick = (chosen) => { if (picked) return; picked = true; answers.push({ itemId: it.id, chosen }); ask(); };
       $$('.opt', box).forEach((b) => (b.onclick = () => pick(b.dataset.k)));
@@ -1832,11 +2295,11 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     box.innerHTML = `
       <div class="coach"><span class="label" style="flex:none;padding-top:3px">Neden</span><span><b>${esc(step.skillLabel)}</b>: ${esc(step.reason)}</span></div>
       <article class="sheet field">
-        <span class="label">Konu anlatımı · 1 dakika</span>
+        <span class="label">Konu anlatımı · 1 dakika${FILE[step.skill] ? ` · dosya ${FILE[step.skill].no}: ${esc(FILE[step.skill].title)}` : ''}</span>
         <h1 style="font-size:clamp(26px,4vw,34px)">${esc(brief.title)}</h1>
         <ul style="padding-left:20px;margin:4px 0 0">${brief.points.map((x) => `<li style="margin:8px 0">${esc(x)}</li>`).join('')}</ul>
         <div class="analysis"><span class="label">Örnek</span><div style="font-family:var(--read);font-size:17px;margin-top:4px">${esc(brief.example.text)}</div><div class="tr">${esc(brief.example.note)}</div></div>
-        <div class="actions"><button class="btn" id="b-go">Anladım, teste geç</button><button class="btn ghost" id="b-skip">Bunu biliyorum, atla</button><span class="small faint">Anlatımı testin başından yeniden açabilirsin.</span></div>
+        <div class="actions"><button class="btn" id="b-go">Dosyayı onarmaya başla</button><button class="btn ghost" id="b-skip">Bunu biliyorum, atla</button><span class="small faint">Anlatımı testin başından yeniden açabilirsin.</span></div>
       </article>`;
     const go = async (e) => {
       const b = e.currentTarget;
@@ -1848,13 +2311,25 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     $('#b-go').focus();
   }
 
-  function runTest({ step, items, explainAtEnd, warmup = 0, opts = {} }) {
-    const state = { i: 0, results: [] };
+  function runTest({ step, items, spare = [], explainAtEnd, opts = {} }) {
+    const state = { i: 0, results: [], miss: 0 };
     const box = $('#v-study');
-    const stripHtml = () => `<div class="strip" aria-hidden="true">${items.map((_, k) => {
+    // Çubukların boyu sorunun gerçek zorluğundan, bu testin en kolayı ile en zoru arasında: test kolaydan zora tırmanır.
+    const all = [...items, ...spare].map((it) => it.difficulty ?? 0), low = Math.min(...all), span = Math.max(1, Math.max(...all) - low);
+    const hard = (it) => ((it.difficulty ?? 0) - low) / span;
+    const stripHtml = () => `<div class="strip stairs" aria-hidden="true">${items.map((q, k) => {
       const r = state.results[k];
-      return `<i class="${k === state.i && !r ? 'now' : !r ? '' : explainAtEnd ? 'done' : r.r.correct ? 'ok' : 'no'}"></i>`;
+      return `<i style="height:${Math.round(6 + 34 * hard(q))}px" class="${k === state.i && !r ? 'now' : !r ? '' : explainAtEnd ? 'done' : r.r.correct ? 'ok' : 'no'}"></i>`;
     }).join('')}</div>`;
+    // Üst üste iki yanlış: sıraya kolay bir soru girer, en zoru çıkar; test uzamaz. Açıklamalar sondaysa yapılmaz, sonucu belli ederdi.
+    const stepDown = (r) => {
+      state.miss = r.correct ? 0 : state.miss + 1;
+      if (explainAtEnd || state.miss < 2 || !spare.length || state.i + 1 >= items.length) return false;
+      state.miss = 0;
+      items.pop();
+      items.splice(state.i + 1, 0, spare.shift());
+      return true;
+    };
 
     const renderQuestion = () => {
       const it = items[state.i];
@@ -1863,7 +2338,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       box.innerHTML = `
         ${state.i === 0 ? `<div class="coach"><span class="label" style="flex:none;padding-top:3px">${opts.trap ? 'Strateji' : 'Neden'}</span><span><b>${esc(step.skillLabel)}</b>: ${esc(step.reason)}${opts.timed ? ' Süreli test: her soru için hedef süre işler; süre dolsa da cevaplayabilirsin.' : ''} <button class="link small" id="re-brief">Konu anlatımını aç</button></span></div><div id="brief-box"></div>` : ''}
         ${stripHtml()}
-        <div class="qhead"><span class="qno">${state.i + 1}</span><div class="qmeta"><span class="label">${esc(step.skillLabel)}</span><span class="small faint">${state.i < warmup ? '<span class="tag warm">Isınma · ölçüme girmez</span> ' : ''}${it.beta ? '<span class="tag" title="Yapay zekâ yazdı, iki ayrı model cevabı görmeden çözüp onayladı. Hata görürsen bildir.">Beta soru</span> ' : ''}${items.length} soruluk test · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele, <kbd>Enter</kbd> ile ilerle</span></div></div>
+        <div class="qhead"><span class="qno">${state.i + 1}</span><div class="qmeta"><span class="label">${esc(step.skillLabel)}</span><span class="small faint">${it.beta ? '<span class="tag" title="Yapay zekâ yazdı, iki ayrı model cevabı görmeden çözüp onayladı. Hata görürsen bildir.">Beta soru</span> ' : ''}${it.difficulty ? `zorluk <span class="num">${Math.round(it.difficulty)}</span>` : `${items.length} soruluk test`}<span class="keys"> · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele, <kbd>Enter</kbd> ile ilerle</span></span></div>${docThumb(Math.round((100 * (explainAtEnd ? state.i : state.results.filter((x) => x?.r.correct).length)) / items.length), TONE[FILE[it.skill]?.section] ?? '#EDBB55')}</div>
         ${opts.timed ? '<div class="timer" aria-hidden="true"><i id="tm-bar"></i></div><p class="small faint timer-t" id="tm-t"></p>' : ''}
         ${passageHtml(it)}
         <p class="stem">${gaps(esc(it.stem))}</p>
@@ -1912,6 +2387,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         if (!alive(seq)) return;
         r.chosen = b.dataset.k;
         state.results.push({ it, r, unsure: unsure.on(), inTime: ms <= it.targetSec * 1000 });
+        const eased = stepDown(r);
         const last = state.i + 1 >= items.length;
         // Aynı konuda üst üste 3 yanlış: konu anlatımı kendiliğinden açılır, 5 soruluk pekiştirme önerilir (testte bir kez).
         state.run = r.correct || state.runSkill !== it.skill ? (r.correct ? 0 : 1) : state.run + 1;
@@ -1919,7 +2395,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         // Açıklamalar sona bırakıldıysa ders açılmaz: son üç cevabın yanlış olduğunu söylemiş olurdu.
         const lesson = !explainAtEnd && !opts.lesson && !opts.daily && !state.lessoned && state.run >= LESSON_RUN;
         if (lesson) state.lessoned = true;
-        const nextBtn = `${lesson ? '<div id="lesson"></div>' : ''}<div class="actions"><button class="btn" id="nx">${last ? 'Testi bitir' : 'Sonraki soru'}</button><button class="btn ghost flagbtn" id="mk"></button></div>`;
+        const nextBtn = `${lesson ? '<div id="lesson"></div>' : ''}${eased ? '<p class="note eased">Üst üste iki yanlış oldu; sıradaki soru daha kolay.</p>' : ''}<div class="actions"><button class="btn" id="nx">${last ? 'Testi bitir' : 'Sonraki soru'}</button><button class="btn ghost flagbtn" id="mk"></button></div>`;
         if (explainAtEnd) $('#fb').innerHTML = nextBtn;
         else {
           paintOptions(box, r, b.dataset.k);
@@ -1954,12 +2430,14 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       const go = () => (opts.daily ? renderDailyEnd() : startStudy(opts));
       box.innerHTML = `
         <div class="sheet result-hero">
-          <div><span class="label">Test bitti · ${esc(step.skillLabel)}</span><div class="big" style="margin-top:8px">${ok}<span class="faint" style="font-size:.5em">/${state.results.length}</span></div></div>
-          <p class="muted" style="flex:1;min-width:220px;margin:0">${ok === state.results.length ? `Hepsi doğru. ${state.results.some((x) => x.unsure) ? 'Emin olmadıkların yarın tekrar sorulacak. ' : ''}Sıradaki konuyu bu sonuca bakarak seçeceğiz.` : 'Yanlışların gerekçeleriyle hata defterine düştü; yarın tekrar sırana girer.'}${opts.timed ? ` ${state.results.filter((x) => x.inTime).length}/${state.results.length} soruyu hedef sürede cevapladın.` : ''}</p>
-        </div>
+          <div><span class="label">${esc(step.skillLabel)} · test bitti</span><div class="big" style="margin-top:8px">${ok}<span class="faint" style="font-size:.5em">/${state.results.length}</span></div></div>
+          <p class="muted" style="flex:1;min-width:220px;margin:0">${ok === state.results.length ? `Hepsi doğru. ${state.results.some((x) => x.unsure) ? 'Emin olmadıkların yarın tekrar sorulacak. ' : ''}Sıradaki konuyu bu sonuca bakarak seçeceğiz.` : 'Yanlışların hata defterine lekeli sayfa olarak girdi; yarın temizlemek için geri gelecek.'}${opts.timed ? ` ${state.results.filter((x) => x.inTime).length}/${state.results.length} soruyu hedef sürede cevapladın.` : ''}</p>
+<svg class="catbox" viewBox="0 0 60 50" aria-hidden="true">${CAT.awake}</svg>        </div>
         <div class="actions" style="margin-bottom:22px"><button class="btn" id="sum-next">${opts.daily ? 'Günü bitir' : opts.trap ? 'Bu tuzakla devam et' : opts.skill ? 'Bu konuyla devam et' : opts.timed ? 'Bir süreli test daha' : 'Sonraki teste geç'}</button><button class="btn ghost" id="s-dash">Bugün ekranına dön</button></div>
+        <div id="sum-arch"></div>
         ${explainAtEnd ? state.results.map((x, i) => `<div class="sheet field" style="margin-bottom:14px" data-i="${i}"><span class="label">Soru ${i + 1}</span>${passageHtml(x.it)}<p class="stem">${gaps(esc(x.it.stem))}</p><div class="opts">${optsHtml(x.r.options, 'div')}</div>${feedbackHtml(x.r)}${evidenceHtml(x.it, x.r)}</div>`).join('') : ''}`;
       if (explainAtEnd) state.results.forEach((x, i) => { const c = $(`[data-i="${i}"]`, box); paintOptions(c, x.r, x.r.chosen); wireFeedback(c, x.it.id); wireSentences(c, x.it); wireEvidence(c, x.r); });
+      showRestored($('#sum-arch'), [...new Set(state.results.map((x) => x.it.skill))]);
       $('#sum-next').onclick = go;
       $('#s-dash').onclick = renderDash;
       $('#sum-next').focus({ preventScroll: true });
@@ -1973,7 +2451,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
   // Taslak hesaba ve forma özel; çıkışta ve silmede temizlenir.
   const mkey = (form) => `yds-measure-${form}:${me?.email ?? ''}`;
   function clearLocal() {
-    try { for (const k of Object.keys(localStorage)) if (/^yds-(measure-|daily:)/.test(k)) localStorage.removeItem(k); } catch {}
+    try { for (const k of Object.keys(localStorage)) if (/^yds-(measure-|daily:|arch:)/.test(k)) localStorage.removeItem(k); } catch {}
     if (window.caches) caches.delete('mfdil-lib').catch(() => {}); // çevrimdışı okuma önbelleği (sw.js)
     const user = offUser();
     if (user) idb.queue().then((l) => l.filter((x) => x.user === user).forEach((x) => idb.drop(x.k))).catch(() => {});
@@ -2111,7 +2589,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       shown = { id: it.id, at: Date.now() };
       const flagged = st.flags.includes(it.id);
       $('#m-q').innerHTML = `
-        <div class="qhead"><span class="qno">${st.i + 1}</span><div class="qmeta"><span class="label">Soru ${st.i + 1} / ${items.length}</span><span class="small faint"><kbd>A</kbd>–<kbd>E</kbd> seç · <kbd>Shift</kbd>+harf ele · <kbd>←</kbd> <kbd>→</kbd> gez</span></div></div>
+        <div class="qhead"><span class="qno">${st.i + 1}</span><div class="qmeta"><span class="label">Soru ${st.i + 1} / ${items.length}</span><span class="small faint"><span class="keys"><kbd>A</kbd>–<kbd>E</kbd> seç · <kbd>Shift</kbd>+harf ele · <kbd>←</kbd> <kbd>→</kbd> gez</span></span></div></div>
         ${passageHtml(it, false)}
         <p class="stem">${gaps(esc(it.stem))}</p>
         <div class="opts" role="group" aria-label="Şıklar">${optsHtml(it.options, 'button', { strike: true })}</div>
@@ -2151,7 +2629,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
         <div class="sheet navgrid">${navHtml()}</div>
         <div class="err" id="m-err" role="alert"></div>
         <div class="actions"><button class="btn" id="m-submit">Testi bitir ve puanla</button><button class="btn ghost" id="m-cont">Sorulara dön</button></div>`;
-      $$('#m-q .navgrid button').forEach((b) => (b.onclick = () => { st.i = Number(b.dataset.n); save(); renderQ(); }));
+      $$('#m-q .navgrid button').forEach((b) => (b.onclick = () => { st.i = Number(b.dataset.n); save(); renderQ(); window.scrollTo(0, 0); }));
       $('#m-cont').onclick = () => renderQ();
       $('#m-submit').onclick = (e) => {
         const b = e.currentTarget;
@@ -2216,7 +2694,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     };
 
     paintPause();
-    if (!paused) renderQ();
+    if (!paused) { renderQ(); window.scrollTo(0, 0); }
     if (d.exam && d.topic && d.offTopic) fillLoop();
   }
 
@@ -2261,9 +2739,11 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     if (d.active) { const f = examForm(d.active); return runMeasure(f, examState(f)); }
     const pref = store.get('yds-exam-size') || 'mini';
     box.innerHTML = `<div class="wrap narrow">
-      <p class="label">Deneme</p>
-      <h1>Mini, midi ya da tam deneme</h1>
-      <p class="lede">Üçü de gerçek sınavın bölüm sırasıyla ve bütün soru tipleriyle; yalnız soru sayısı ve süre değişir. İstersen tek bir konudan çöz: soru tipleri aynı kalır, sorular o konudan gelir. Daha önce görmediğin sorular önce seçilir.</p>
+      <h1>Mühürlü belgeler</h1>
+      <p class="lede">Her deneme boyu bir belgenin mührünü açar: doğru oranın kaçsa belgenin o kadarı okunur. En iyi sonucun sayılır.</p>
+      <div class="seals">${d.sizes.map((x) => { const S = SEALED[x.id], best = Math.max(0, ...d.history.filter((h) => h.size === x.id && h.total).map((h) => Math.round((100 * h.correct) / h.total))), tried = d.history.some((h) => h.size === x.id); return S ? `<details class="file"><summary>${envelope(tried ? best : null)}<span class="ft"><b>${esc(S[0])}</b><span class="small muted">${esc(x.label)}</span></span><span class="fp num">${tried ? `%${best}` : 'mühürlü'}</span></summary><div class="fb">${fadedText(S[1], best)}${best >= 70 ? `<p class="tr">${esc(S[2])}</p>` : '<p class="note" style="margin:10px 0 0">%70 doğruda Türkçesi de açılır.</p>'}</div></details>` : ''; }).join('')}</div>
+      <h2 style="margin-top:28px">Deneme seç</h2>
+      <p class="muted" style="max-width:62ch">Üçü de gerçek sınavın bölüm sırasıyla ve bütün soru tipleriyle; yalnız soru sayısı ve süre değişir. İstersen tek bir konudan çöz: soru tipleri aynı kalır, sorular o konudan gelir. Daha önce görmediğin sorular önce seçilir.</p>
       <div class="sheet field">
         <span class="label">Boy</span>
         <div class="sizes" role="radiogroup" aria-label="Deneme boyu">${d.sizes.map((x) => `<label class="size"><input type="radio" name="e-size" value="${x.id}" ${x.id === pref ? 'checked' : ''}><b>${esc(x.label.replace(' deneme', ''))}</b><span>${x.count} soru · ${x.minutes} dk</span></label>`).join('')}</div>
@@ -2333,6 +2813,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       </div>
       ${timed ? `<p class="note" style="margin:-4px 0 12px">${slow ? `En çok zamanı ${esc(slow.label)} aldı: hedefin ${fmtMin(slow.ms - slow.targetMs)} dakika üstünde. ` : res.blank ? '' : 'Tüm bölümleri hedef süre içinde çözdün. '}Süre, sorunun ekranda kaldığı süredir; gözden geçirme ekranı sayılmaz.</p>` : ''}
       <p class="note" style="margin:0 0 22px">${exam ? `${exam.total < 80 ? `${exam.total} soruluk denemede doğru oranın 80 soruya çevrildi; bölüm başına az soru olduğu için puan kabaca yön gösterir. ` : 'Puan, sınavla aynı hesapla verilir (doğru × 1,25). '}${exam.offTopic ? `${exam.offTopic} soru seçilen konu dışından geldi. ` : ''}` : ''}${exam ? ' İşaretlediğin cevaplar konu haritana ve sıradaki testlerin seçimine işlendi. Sorular bu sitenin sorularıdır; gerçek sınavın zorluğu dönemden döneme değişir, sonucu yön gösterici olarak oku.' : 'Bölüm başına 4-8 soru az bir örnek: bu sonuç yön gösterir, puan tahmini değildir. Konu planın pratik testlerinden gelir.'}</p>
+      ${exam && SEALED[exam.size] ? `<div class="sheet field restored" style="margin-bottom:16px"><div class="top"><h2>Mühür açıldı: ${esc(SEALED[exam.size][0])}</h2><b class="num">%${Math.round((100 * res.correct) / res.total)}</b></div>${fadedText(SEALED[exam.size][1], Math.round((100 * res.correct) / res.total), 0)}</div><div id="sum-arch"></div>` : ''}
       <div class="sheet field"><span class="label">Çözümler</span>
         ${res.review.map((it, i) => `<details class="rev" data-i="${i}">
           <summary><span class="bub ${it.correct ? 'good' : it.chosen ? 'bad' : ''}" style="--s:24px">${it.chosen ?? '–'}</span><span class="s">${i + 1}. ${esc(summaryText(it))}</span>${it.ms != null ? `<span class="small faint num" style="flex:none;margin-top:3px">${fmtMin(it.ms)}</span>` : ''}</summary>
@@ -2342,6 +2823,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       <div class="actions"><button class="btn" id="mr-dash">Bugün ekranına dön</button></div></div>`;
     res.review.forEach((it, i) => { const c = $(`[data-i="${i}"]`, box); paintOptions(c, it, it.chosen); wireFeedback(c, it.id); wireSentences(c, it); });
     $('#mr-dash').onclick = renderDash;
+    if (exam && $('#sum-arch', box)) showRestored($('#sum-arch', box), [...new Set(res.review.map((it) => it.skill).filter(Boolean))]);
   }
 
   // ---------- hata defteri ----------
@@ -2356,7 +2838,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
     const groups = {};
     for (const it of d.items) (groups[it.skillLabel] ??= []).push(it);
     const open = d.items.filter((it) => !it.fixed);
-    box.innerHTML = `<p class="label">Hata defteri · pratik testler ve tam deneme</p><h1 class="h-sm">${d.items.length ? `Yanlış yaptığın ya da emin olmadığın ${d.total} soru` : 'Hata defterin boş'}</h1>
+    box.innerHTML = `<h1 class="h-sm">Hata defteri</h1><p style="margin:0 0 8px;font-weight:600">${d.items.length ? `${d.total} lekeli sayfa: yanlış yaptığın ya da emin olmadığın sorular` : 'Lekeli sayfa yok'}</p>
       ${d.total > d.items.length ? `<p class="note" style="margin:0 0 10px">${d.items.length} tanesi gösteriliyor, düzeltmediklerin önce. Seviye ölçümü yanlışları ölçüm sonucunda.</p>` : ''}
       <p class="lede">${d.items.length ? `Konulara göre gruplu. ${d.fixed ? `${d.fixed} tanesini sonradan doğru çözdün. ` : ''}Soru 1 ve 3 gün sonra şıkların yeri değişmiş olarak yeniden gelir; 7 gün sonraki son tekrarda aynı tuzağı taşıyan yeni bir soru sorulur ki ezberi değil konuyu ölçelim.` : 'Bir testte yanlış yaptığın her soru gerekçesiyle buraya düşer. Sınavdan önceki hafta tekrar etmek için en verimli liste budur.'}</p>
       ${d.due || open.length ? `<div class="actions" style="margin:0 0 20px">${d.due ? `<button class="btn" id="mk-due">Tekrar vakti gelen ${d.due} soruyu çöz</button>` : ''}${open.length ? `<button class="btn ${d.due ? 'ghost' : ''}" id="mk-retry">Cevapları gizle, ${open.length} soruyu şimdi çöz</button>` : ''}</div>` : d.items.length ? '<p class="note" style="margin:0 0 20px">Listedeki tüm soruları sonradan doğru çözdün.</p>' : ''}
@@ -2434,7 +2916,7 @@ footer a{display:inline-block;padding:5px 0;text-decoration-color:var(--form-lin
       const order = fixedOrder ? it.options : shuffle([...it.options]);
       const shown = order.map((o, k) => ({ key: KEYS[k], text: o.text, orig: o.key }));
       box.innerHTML = `<p class="label">Hata defteri · tekrar ${i + 1} / ${list.length}</p>
-        <div class="qhead"><span class="qno">${i + 1}</span><div class="qmeta"><span class="label">${esc(it.skillLabel)}</span><span class="small faint">${it.reviewOf ? `Son tekrar: ${it.trapLabel ? `aynı tuzaktan (${esc(it.trapLabel)})` : 'aynı konudan'} yeni soru` : `${it.unsure ? 'Emin değildin' : 'Daha önce yanlış yapmıştın'}${fixedOrder ? '' : ' · şıkların yeri değişti'}`} · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele</span></div></div>
+        <div class="qhead"><span class="qno">${i + 1}</span><div class="qmeta"><span class="label">${esc(it.skillLabel)}</span><span class="small faint">${it.reviewOf ? `Son tekrar: ${it.trapLabel ? `aynı tuzaktan (${esc(it.trapLabel)})` : 'aynı konudan'} yeni soru` : `${it.unsure ? 'Emin değildin' : 'Daha önce yanlış yapmıştın'}${fixedOrder ? '' : ' · şıkların yeri değişti'}`}<span class="keys"> · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele</span></span></div></div>
         ${passageHtml(it)}<p class="stem">${gaps(esc(it.stem))}</p>
         <div class="opts" role="group" aria-label="Şıklar">${optsHtml(shown, 'button', { strike: true })}</div><div id="rt-fb" aria-live="polite"></div>`;
       wireSentences(box, it, () => { hinted = true; });
@@ -2731,13 +3213,16 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
           <div class="small faint">${state}${g.isDue && g.dueCount < n ? ` (${g.dueCount} kelime)` : ''} · ${plan}</div></div>
         <div class="actions" style="margin:0"><button class="btn ${g.isDue ? '' : 'ghost'}" data-study="${g.id}" ${n ? '' : 'disabled'}>${g.isDue ? 'Çalış' : 'Aç'}</button><button class="btn ghost" data-ctx="${g.id}" ${n && d.words.length >= 2 ? '' : 'disabled'} title="Kelime, eklendiği cümlede boşluk olarak sorulur">Cümlede çalış</button><button class="link small" data-gdel="${g.id}">Sil</button></div></div>`;
     };
+    // Mürekkep: tekrar basamağı arttıkça kelime koyulaşır, vakti gelen ya da zorlanılan solar.
+    const ink = (w) => (w.hard > 0 ? 0.4 : Math.min(1, 0.5 + 0.17 * (w.stage ?? 0)) - (w.isDue && w.stage ? 0.2 : 0));
     const wordRow = (w) => `<li data-w="${esc(w.lemma)}"><input type="checkbox" aria-label="${esc(w.lemma)} seç" ${wordsSel.has(w.lemma) ? 'checked' : ''}>
       <div><span class="lm">${esc(w.lemma)}</span>${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ' '}<span class="sn">${esc(w.sense)}</span>${w.source === 'ai' ? '<span class="src">yapay zekâ</span>' : ''}</div>
       <div class="tools"><button class="link small" data-edit>Düzelt</button><button class="link small" data-del>Sil</button></div></li>`;
 
-    box.innerHTML = `<p class="label">Kelimeler · topla, grupla, tekrar et</p>
-      <h1 class="h-sm">${due.length ? `Bugün ${due.length} grup tekrar bekliyor` : d.words.length ? 'Bugün tekrar bekleyen grup yok' : 'Henüz kelime toplamadın'}</h1>
-      <p class="lede">Soruyu çözdükten sonra metinde bilmediğin kelimeye çift tıkla (telefonda basılı tut), buraya düşer. Biriktirdiklerini seçip grup yap. Grubu açınca kaç tur döneceğini sen yazarsın; her turda kartların sırası karışır. İstersen kart yerine <b>cümlede çalış</b>: kelime eklendiği cümlede boşluk olarak sorulur, yanlış bildiğin turun sonunda bir kez daha gelir. Her kelimenin kendi sırası var: bildiğin bir sonraki aralığa geçer, bilemediğin yarın yeniden gelir, bakmadan geçtiğin ilerlemez.</p>
+    box.innerHTML = `<h1 class="h-sm">Ada'nın sözlüğü</h1>
+      <p style="margin:0 0 14px;font-weight:600">${due.length ? `Bugün ${due.reduce((n, g) => n + (g.dueCount ?? inGroup(g).length), 0)} kelime solmak üzere` : d.words.length ? 'Bugün solan kelime yok' : 'Henüz kelime toplamadın'}</p>
+      ${d.words.length ? `<div class="inkwall" aria-label="Kelimelerin; koyu olanlar yerleşti, soluk olanlar tekrar istiyor">${[...d.words].sort((a, b) => ink(b) - ink(a)).slice(0, 60).map((w) => `<span style="opacity:${ink(w).toFixed(2)}" title="${esc(w.sense)}">${esc(w.lemma)}</span>`).join(' ')}</div><p class="note" style="margin:0 0 16px">Koyu kelimeler hafızana yerleşti, soluklar tekrar istiyor.${d.words.length > 60 ? ' En koyu 60 kelime gösteriliyor.' : ''}</p>` : ''}
+      <details class="howto"><summary>Kelimeler nasıl çalışır?</summary><p class="lede">Soruyu çözdükten sonra metinde bilmediğin kelimeye çift tıkla (telefonda basılı tut), buraya düşer. Biriktirdiklerini seçip grup yap. Grubu açınca kaç tur döneceğini sen yazarsın; her turda sıra karışır. Yeni kelime önce kartla tanıtılır, sonra dört şıktan anlamı sorulur; tekrarı ilerledikçe cümlede boşluk olarak gelir. Yanlış bildiğin turun sonunda bir kez daha sorulur. Her kelimenin kendi sırası var: doğru cevapladığın bir sonraki aralığa geçer, bilemediğin yarın yeniden gelir, bakmadan geçtiğin ilerlemez.</p></details>
       ${due.length ? `<div class="sheet field" style="margin-bottom:16px"><span class="label">Bugün</span>${due.map(groupRow).join('')}</div>` : ''}
       ${hard.length ? `<div class="sheet field" style="margin-bottom:16px"><span class="label">Zorlandıkların · ${hard.length}</span>
         <p class="muted" style="margin:0">${hard.slice(0, 12).map((w) => esc(w.lemma)).join(', ')}${hard.length > 12 ? '…' : ''}</p>
@@ -2766,7 +3251,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     }
     $$('[data-study]', box).forEach((b) => (b.onclick = () => {
       const g = d.groups.find((x) => x.id === Number(b.dataset.study));
-      studyGroup(g, toStudy(g), d.today);
+      studyGroup(g, toStudy(g), d.today, 'mix', d.words);
     }));
     $$('[data-ctx]', box).forEach((b) => (b.onclick = () => {
       const g = d.groups.find((x) => x.id === Number(b.dataset.ctx));
@@ -2836,6 +3321,9 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
 
   // Grup çalışması: kartlar her turda karışık sırayla gelir; tur sayısı sağ üstteki kutudan değiştirilebilir.
   // mode 'ctx': kelime eklendiği cümlede boşluk olarak sorulur (cümlesi yoksa Türkçe anlamından); şıklar pool'dan.
+  // mode: 'mix' (gruplar ve günlük plan) kelimeyi basamağına göre sorar: yeni kelime önce kartla tanıtılır, çalışmanın sonunda
+  // dört şıktan anlamı sorulur; ilk tekrarda anlam, sonrakilerde cümlede boşluk. Uzun aralığa yalnız doğru cevap geçirir.
+  // 'card' ve 'ctx' zorlanılan kelimelerle serbest çalışma içindir. Şık çıkmayacak kadar az kelimede karta düşer.
   function studyGroup(g, list, today, mode = 'card', pool = list, done) {
     show('vocab');
     const box = $('#v-vocab');
@@ -2878,29 +3366,37 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     };
     // Bilinemeyen kelime turun sonunda bir kez daha sorulur.
     const miss = (w) => { failed.add(w.lemma); if (!missed.has(w.lemma)) { missed.add(w.lemma); order.push(w); } };
-    const card = () => {
+    const met = new Set(); // bu çalışmada kartı gösterilen yeni kelimeler
+    const enough = new Set(pool.map((w) => w.sense)).size >= 4;
+    const ask = () => {
       if (!turn()) return;
       pos();
       const w = order[i];
+      if (mode === 'card' || !enough) return card(w);
+      if (mode === 'mix' && !w.stage && !w.hard && !met.has(w.lemma)) return card(w, true);
+      quiz(w, mode === 'mix' && (w.stage ?? 0) < 2);
+    };
+    // intro: yeni kelimenin tanıtımı; bilindi sayılmaz, aynı kelime çalışmanın sonunda sorulur.
+    const card = (w, intro) => {
       const ex = exHtml(w);
       const last = round >= total && i + 1 >= order.length;
       $('#s-card').innerHTML = `<div class="index">
           <div class="lemma">${esc(w.lemma)}${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''}</div>
           <div id="front"><p class="muted" style="margin:0 0 18px">Anlamını hatırlamaya çalış, sonra kartı çevir. Bakmadan geçtiğin kelime bilinmiş sayılmaz.</p><div class="actions" style="justify-content:center;margin:0"><button class="btn" id="reveal">Kartı çevir <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-skip">${last ? 'Bakmadan bitir' : 'Bakmadan geç'} <kbd style="color:inherit;border-color:currentColor">→</kbd></button></div></div>
           <div id="back" hidden><p class="sense">${esc(w.sense)}</p>${ex ? `<p class="ex">${ex}</p>` : ''}${w.exampleTr ? `<p class="ex-tr">${esc(w.exampleTr)}</p>` : ''}${w.exampleSrc ? `<p class="ex-src">Örnek: <a href="https://tatoeba.org/tr/sentences/show/${Number(w.exampleSrc.id)}" target="_blank" rel="noopener">Tatoeba #${Number(w.exampleSrc.id)}</a>, ${esc(w.exampleSrc.by)} · CC BY 2.0 FR</p>` : ''}
-            <div class="actions" style="justify-content:center;margin:0"><button class="btn" id="s-next">Bildim <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-miss">Bilemedim <kbd>←</kbd></button></div></div>
+            <div class="actions" style="justify-content:center;margin:0">${intro ? '<button class="btn" id="s-next">Tamam, birazdan sorulacak</button>' : '<button class="btn" id="s-next">Bildim <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-miss">Bilemedim <kbd>←</kbd></button>'}</div></div>
         </div>`;
       const reveal = () => { $('#front').hidden = true; $('#back').hidden = false; $('#s-next').focus({ preventScroll: true }); };
-      const next = () => { i++; card(); };
-      const knew = () => { proven.add(w.lemma); next(); };
+      const next = () => { i++; ask(); };
+      const knew = () => { if (intro) { met.add(w.lemma); order.push(w); } else proven.add(w.lemma); next(); };
       $('#reveal').onclick = reveal;
       $('#s-skip').onclick = next;
       $('#s-next').onclick = knew;
-      $('#s-miss').onclick = () => { miss(w); next(); };
+      if (!intro) $('#s-miss').onclick = () => { miss(w); next(); };
       $('#reveal').focus({ preventScroll: true });
       // Boşluk: önce çevir, sonra geç. Sol ok: bilemedim. Sağ ok: her zaman sonraki kart (ön yüzde bakmadan geçer).
       keyHandler = (e) => {
-        if (e.key === 'ArrowLeft' && $('#front').hidden) { e.preventDefault(); miss(w); return next(); }
+        if (e.key === 'ArrowLeft' && !intro && $('#front').hidden) { e.preventDefault(); miss(w); return next(); }
         if (e.key !== ' ' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         if (!$('#front').hidden) e.key === ' ' ? reveal() : next(); else knew();
@@ -2913,18 +3409,16 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
       const m = w.example.match(new RegExp(`\\b${stem}[a-z]*`, 'i'));
       return m && { before: w.example.slice(0, m.index), word: m[0], after: w.example.slice(m.index + m[0].length) };
     };
-    const quiz = () => {
-      if (!turn()) return;
-      pos();
-      const w = order[i];
-      const b = blankOf(w);
+    const quiz = (w, meaning) => {
+      const b = meaning ? null : blankOf(w);
       // Çeldiriciler: önce aynı türden kelimeler, sonra diğerleri; anlamı aynı olanlar alınmaz.
       const others = shuffle(pool.filter((x) => x.lemma !== w.lemma && x.sense !== w.sense));
-      const pick = [...others.filter((x) => w.pos && x.pos === w.pos), ...others.filter((x) => !w.pos || x.pos !== w.pos)].slice(0, 3);
-      const opts = shuffle([w, ...pick]).map((x, k) => ({ key: KEYS[k], text: x.lemma, ok: x === w }));
+      const pick = [...others.filter((x) => w.pos && x.pos === w.pos), ...others.filter((x) => !w.pos || x.pos !== w.pos)].filter((x, k, l) => l.findIndex((y) => y.sense === x.sense) === k).slice(0, 3);
+      const opts = shuffle([w, ...pick]).map((x, k) => ({ key: KEYS[k], text: meaning ? x.sense : x.lemma, ok: x === w }));
       const last = round >= total && i + 1 >= order.length;
       $('#s-card').innerHTML = `<div class="index">
-          ${b ? `<p class="muted" style="margin:0 0 12px">Boşluğa hangi kelime gelir? Şıklar sözlük biçiminde.</p><p class="ex qz">${esc(b.before)}<span class="gap" role="img" aria-label="boşluk"></span>${esc(b.after)}</p>`
+          ${meaning ? `<p class="muted" style="margin:0 0 12px">Bu kelimenin anlamı hangisi?</p><div class="lemma">${esc(w.lemma)}${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''}</div>`
+            : b ? `<p class="muted" style="margin:0 0 12px">Boşluğa hangi kelime gelir? Şıklar sözlük biçiminde.</p><p class="ex qz">${esc(b.before)}<span class="gap" role="img" aria-label="boşluk"></span>${esc(b.after)}</p>`
             : `<p class="muted" style="margin:0 0 12px">Bu anlama gelen kelime hangisi?</p><p class="sense">${esc(w.sense)}</p>`}
           <div class="opts" role="group" aria-label="Şıklar">${optsHtml(opts)}</div>
           <div id="q-back" hidden></div>
@@ -2943,17 +3437,17 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
         const again = !o.ok && order.length - 1 > i;
         $('#q-back').hidden = false;
         $('#q-back').innerHTML = `<p class="sense" style="margin-top:18px"><b>${esc(w.lemma)}</b>${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''} · ${esc(w.sense)}</p>
-          ${b ? `<p class="ex">${esc(b.before)}<mark>${esc(b.word)}</mark>${esc(b.after)}</p>` : ''}${w.exampleTr ? `<p class="ex-tr">${esc(w.exampleTr)}</p>` : ''}
+          ${b ? `<p class="ex">${esc(b.before)}<mark>${esc(b.word)}</mark>${esc(b.after)}</p>` : w.example ? `<p class="ex">${exHtml(w)}</p>` : ''}${w.exampleTr ? `<p class="ex-tr">${esc(w.exampleTr)}</p>` : ''}
           ${again ? '<p class="small muted" style="margin:0 0 12px">Bu kelime turun sonunda bir kez daha gelecek.</p>' : ''}
           <button class="btn" id="s-next">${last && !again ? 'Bitir' : 'Sonraki'} <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button>`;
-        $('#s-next').onclick = () => { i++; quiz(); };
+        $('#s-next').onclick = () => { i++; ask(); };
         $('#s-next').focus({ preventScroll: true });
       };
       $$('#s-card .opt').forEach((el) => (el.onclick = () => answer(el.dataset.k)));
       keyHandler = (e) => {
         const k = e.key.toUpperCase();
         if (!done && opts.some((x) => x.key === k)) { e.preventDefault(); answer(k); }
-        else if (done && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); i++; quiz(); }
+        else if (done && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight')) { e.preventDefault(); i++; ask(); }
       };
     };
     // Bitiş bir kez çalışır: "Bitir"e iki kez basılınca (çift dokunuş, Boşluk + tık) ikinci çağrı butonları bağlamadan
@@ -2996,12 +3490,13 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
       $(nx ? '#s-next-g' : '#s-back').focus({ preventScroll: true });
     };
     if (!list.length) return renderWords();
-    mode === 'ctx' && pool.length >= 2 ? quiz() : card();
+    ask();
   }
 
   // ---------- başlangıç ----------
-  const GO = { dash: () => renderDash(), measure: () => renderExam(), library: () => renderLibrary(), mistakes: () => renderMistakes(), vocab: () => renderWords(), account: () => renderAccount(), strategy: () => renderStrategy(), connect: () => renderConnect() };
+  const GO = { dash: () => renderDash(), measure: () => renderExam(), library: () => renderLibrary(), mistakes: () => renderMistakes(), vocab: () => renderWords(), account: () => renderAccount(), strategy: () => renderStrategy(), connect: () => renderConnect(), practice: () => renderPanels('practice'), archive: () => renderArchive(), progress: () => renderPanels('progress') };
   $$('[data-go]').forEach((b) => (b.onclick = () => GO[b.dataset.go]()));
+  $('#hub-timed').onclick = () => startStudy({ timed: true });
   $('#logout').onclick = async (e) => {
     const b = e.currentTarget;
     if (off.count && !b.dataset.sure) {
