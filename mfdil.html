@@ -486,7 +486,7 @@ nav svg{width:18px;height:18px}
 .route li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:11px 0;font-weight:600;font-size:17px;position:relative}
 .route li+li::before{content:"";position:absolute;left:16px;top:-9px;height:19px;border-left:2px solid var(--form-line)}
 .route .bub{--s:34px;font-size:15px}
-.route li.done{color:var(--ink-2);font-weight:500}.route .small{font-weight:400}
+.route li.done{color:var(--ink-2);font-weight:500}.route li small{display:block;font-weight:400;font-size:13px;line-height:1.35;color:var(--ink-2)}.route .small{font-weight:400}
 #d-ledger .weekbox{padding:22px 22px 8px}#d-ledger h2{font:700 24px/1.1 var(--display)}
 .days{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:14px 0 12px;padding:0;text-align:center;font-size:13px;color:var(--ink-2)}
 .days .bub{--s:32px;margin:0 auto 5px;max-width:100%}
@@ -620,7 +620,7 @@ nav svg{width:18px;height:18px}
 @media (max-width:820px){#d-ledger{margin-top:0}#v-dash .dash-top{gap:16px;padding:0}}
 @media (max-width:700px){
   main:has(>#v-dash:not([hidden])),main:has(>#v-archive:not([hidden])){padding-top:0}
-  #v-dash>.scene,#v-archive>.scene{margin:0 -16px;border-radius:0}
+  #v-dash>.scene,#v-archive>.scene{margin:0 -16px;border-radius:0}#d-scene .room{aspect-ratio:400/236}
   #v-dash .dash-top{margin-top:-46px}.today{padding:18px 20px 22px}.today h1{font-size:32px;margin-bottom:8px}.today .why{font-size:16px}.route{margin:10px 0 16px}.route li{padding:6px 0;font-size:16px}.arch-top{margin:-26px 0 14px}
   .cab{margin:0 -16px 30px;border-radius:0;padding:22px 16px 24px}.vitrine{grid-template-columns:repeat(2,1fr)}.cab-h .btn{width:100%}
   .hub button{padding:12px;gap:10px}.mk{width:40px;height:40px}.restored{padding:20px 20px 22px}
@@ -1156,6 +1156,9 @@ nav svg{width:18px;height:18px}
   }
 
   function paintOptions(root, r, chosen) {
+    // Bütün yanlış şıklarda aynı cümle duruyorsa yalnız seçilen şıkta gösterilir.
+    const whys = r.options.filter((o) => o.key !== r.answer).map((o) => o.why);
+    const same = whys.length > 1 && whys.every((w) => w === whys[0]);
     if (chosen && root.isConnected && !root.closest('[data-i]')) APP?.haptic(r.correct);
     $$('.opt', root).forEach((el) => {
       const o = r.options.find((x) => x.key === el.dataset.k);
@@ -1164,7 +1167,7 @@ nav svg{width:18px;height:18px}
       else if (o.key === chosen) el.classList.add('wrong');
       // Gerekçe yalnız tuzak adını tekrarlıyorsa etiket tek başına gösterilir.
       const why = o.why && o.why.replace(/\.$/, '') !== o.trapLabel ? o.why : '';
-      if (o.why) $('.txt', el).insertAdjacentHTML('beforeend', `<span class="why">${o.trapLabel ? `<b>${esc(o.trapLabel)}.</b> ` : ''}${esc(why)}</span>`);
+      if (o.why && !(same && o.key !== chosen)) $('.txt', el).insertAdjacentHTML('beforeend', `<span class="why">${o.trapLabel ? `<b>${esc(o.trapLabel)}.</b> ` : ''}${esc(why)}</span>`);
     });
   }
 
@@ -1738,7 +1741,7 @@ nav svg{width:18px;height:18px}
     const got = PIECES.filter((p) => isDone(p, a)), os = narrow ? 25 : 58;
     const items = got.map((p, i) => { const side = i % 2, k = (i / 2) | 0, x0 = side ? W - (narrow ? 6 : 28) - uw : narrow ? 6 : 28; return `<svg x="${x0 + (narrow ? 1 : 26) + k * (uw - (narrow ? 0 : 40)) / 5}" y="${top - os - (narrow ? 8 : 11)}" width="${os}" height="${os}" viewBox="0 0 64 62">${ART[p.section]}</svg>`; }).join('');
     const lampX = narrow ? 92 : 330, ls = narrow ? 0.72 : 1.15, catS = narrow ? 1 : 1.7, catX = narrow ? 268 : 700, pw = narrow ? 62 : 118;
-    return `<svg class="room" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    return `<svg class="room" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <rect width="${W}" height="${H}" fill="#22305F"/><path d="M0 ${desk * 0.62}H${W}V${desk}H0z" fill="#1B274F"/><rect y="${desk * 0.62 - 3}" width="${W}" height="4" fill="#33447C"/>
       <path d="${arch(narrow ? 6 : 11)}" fill="#8A5A5C"/><clipPath id="${win}"><path d="${arch(0)}"/></clipPath>
       <g clip-path="url(#${win})"><rect x="${wx}" y="${wt - 6}" width="${ww}" height="${wb - wt + 10}" fill="${sky[0]}"/><rect x="${wx}" y="${wt + (sea - wt) * 0.45}" width="${ww}" height="${sea - wt}" fill="${sky[1]}" opacity=".55"/><rect x="${wx}" y="${wt + (sea - wt) * 0.72}" width="${ww}" height="${sea - wt}" fill="${sky[1]}" opacity=".7"/>
@@ -1883,9 +1886,9 @@ nav svg{width:18px;height:18px}
     setStreak(h);
     const dueReview = Math.min(rep.review.due, dailyMax().review), dueWords = Math.min(me.dueWords, DAILY_MAX.group);
     const steps = [
-      ['review', 'Lekeli sayfaları temizle', dueReview ? `${dueReview} eski yanlış` : 'bekleyen yanlış yok'],
-      ['words', 'Solan kelimeleri koyulaştır', dueWords ? `${dueWords} kelime` : 'bekleyen kelime yok'],
-      ['test', 'Bir dosya onar', `${dailyMax().test} soru`],
+      ['review', 'Yanlışlarını tekrar et', 'Lekeli sayfaları temizle', dueReview ? `${dueReview} soru` : 'bekleyen yok'],
+      ['words', 'Kelime tekrarı yap', 'Solan kelimeleri koyulaştır', dueWords ? `${dueWords} kelime` : 'bekleyen yok'],
+      ['test', 'Kısa test çöz', 'Bir dosyayı onar', `${dailyMax().test} soru`],
     ];
     const mins = Math.max(3, Math.round(dueReview * 0.8 + dueWords * 0.25 + dailyMax().test * 1));
     const DOW = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
@@ -1895,11 +1898,11 @@ nav svg{width:18px;height:18px}
       <h1>${fresh ? 'Arşive hoş geldin' : day.finished ? 'Bugünün işi bitti' : 'Bugünün işi'}</h1>
       <p class="why">${fresh ? canPlace ? 'Masada sana bırakılmış silik bir mektup var. Onu okumaya çalışırken seviyeni de anlayacağız: 8 kısa soru, yaklaşık 3 dakika. Deneme sınavı değil.' : `Bu arşivde okunmayan yazılar siliniyor. Soru çözdükçe dosyaları onaracaksın. İlk testler ${size} soruluk.`
         : day.finished ? 'Üç adımı da tamamladın. Yarın yeni bir plan hazır olacak.' : `Üç adım, yaklaşık ${mins} dakika.`}</p>
-      ${fresh ? '' : `<ol class="route">${steps.map(([k, label, what]) => `<li class="${k in day.steps ? 'done' : ''}"><span class="stp" aria-hidden="true">${mark({ review: 'stain', words: 'word', test: 'file' }[k])}${k in day.steps ? '<i class="tickd">✓</i>' : ''}</span><span>${label}</span><span class="small muted">${k in day.steps ? 'tamam' : what}</span></li>`).join('')}</ol>`}
+      ${fresh ? '' : `<ol class="route">${steps.map(([k, label, story, what]) => `<li class="${k in day.steps ? 'done' : ''}"><span class="stp" aria-hidden="true">${mark({ review: 'stain', words: 'word', test: 'file' }[k])}${k in day.steps ? '<i class="tickd">✓</i>' : ''}</span><span>${label}<small>${story}</small></span><span class="small muted">${k in day.steps ? 'tamam' : what}</span></li>`).join('')}</ol>`}
       <div class="actions">
         ${canPlace ? '<button class="btn big" id="start-place">' + (fresh ? 'Mektubu aç' : 'Seviyeni bul · 8 soru') + '</button>' : ''}
         ${canDaily ? `<button class="btn ${canPlace ? 'ghost' : 'big'}" id="start-daily">${Object.keys(day.steps).length ? 'Kaldığın yerden sürdür' : 'Başla'}</button>` : ''}
-        <button class="${canPlace || canDaily ? 'link' : 'btn big'}" id="start">${fresh ? (canPlace ? 'Atla, doğrudan başla' : 'İlk dosyayı aç') : canDaily ? 'Yalnız test çöz' : 'Bir dosya daha onar'}</button>
+        <button class="${canPlace || canDaily ? 'link' : 'btn big'}" id="start">${fresh ? (canPlace ? 'Atla, doğrudan başla' : 'İlk testi çöz') : canDaily ? 'Yalnız test çöz' : 'Bir test daha çöz'}</button>
       </div>
       <p class="small muted" id="d-next" style="margin:16px 0 0" hidden></p>`;
     $('#start').onclick = () => startStudy();
@@ -1909,7 +1912,7 @@ nav svg{width:18px;height:18px}
     if (view === 'dash') api('GET', '/api/next?peek=1').then((n) => {
       if (!alive(seq) || n.exhausted || !n.step) return;
       const el = $('#d-next');
-      el.innerHTML = `Sıradaki dosya <b style="color:var(--ink)">${esc(FILE[n.step.skill]?.title ?? '')}</b> (${esc(n.step.skillLabel)}). ${esc(n.step.reason)}`;
+      el.innerHTML = `Sıradaki konu <b style="color:var(--ink)">${esc(n.step.skillLabel)}</b>. ${esc(n.step.reason)}`;
       el.hidden = false;
     }).catch(() => {});
 
@@ -2266,7 +2269,7 @@ nav svg{width:18px;height:18px}
 
   // ---------- bugünün işi ----------
   // Hata tekrarı → kelime → kısa test, art arda. Biten adım o gün için saklanır; yarıda bırakılırsa kalan adımdan sürer.
-  const DAILY = [['review', 'Lekeli sayfalar'], ['words', 'Solan kelimeler'], ['test', 'Dosya onarımı']];
+  const DAILY = [['review', 'Yanlışlar'], ['words', 'Kelimeler'], ['test', 'Kısa test']];
   const DAILY_MAX = { words: 10, group: 15 };
   // Plan, haftalık süre hedefinin günlük payına göre büyür.
   const dailyMax = () => (me?.profile?.weekly_minutes >= 140 ? { review: 8, test: 10 } : { review: 5, test: 5 });
@@ -2352,7 +2355,7 @@ nav svg{width:18px;height:18px}
         box.innerHTML = `<div class="sheet field restored"><h1 class="h-sm">Mektup okundu</h1>${fadedText(LETTER[0], 100, 88)}<p class="tr">${esc(LETTER[1])}</p></div>
           <div class="foundbox"><span class="rays" aria-hidden="true"></span><div class="idcard"><span class="bar">Selkery Arşivi</span><div class="in"><svg viewBox="0 0 70 82" aria-hidden="true"><path d="M12 82c0-20 8-29 23-29s23 9 23 29z" fill="#C9506A"/><circle cx="35" cy="34" r="16" fill="#F3C9A0"/><path d="M18 33c-2-20 34-24 35 0-6-1-10-4-12-9-5 6-13 9-23 9z" fill="#3A2530"/><circle cx="29" cy="37" r="5" fill="none" stroke="#22253A" stroke-width="2"/><circle cx="41" cy="37" r="5" fill="none" stroke="#22253A" stroke-width="2"/></svg><div><b>Çevirmen</b><small>Tahmini seviye <span class="num">${d.level}</span></small><small>A. Merrin onayıyla</small></div></div></div><b>Çevirmen kartını buldun</b><p>Koleksiyonunun ilk parçası.</p></div>
           <div class="sheet field"><h2>Tahmini seviyen <span class="num">${d.level}</span></h2><p class="muted" style="margin:0">Testlerin bunun biraz altından, <span class="num">${d.level + LADDER[0]}</span> civarından başlayıp her soruda bir basamak zorlaşacak. ${d.total} soruyla bulunan kaba bir tahmin bu; ilk günlerde her testle yerine oturur. YDS puanı değildir.</p></div>
-          <div class="actions"><button class="btn big" id="pl-go">İlk dosyayı aç</button><button class="link" id="pl-dash">Bugün ekranına dön</button></div>`;
+          <div class="actions"><button class="btn big" id="pl-go">İlk testi çöz</button><button class="link" id="pl-dash">Bugün ekranına dön</button></div>`;
         $('#pl-go').onclick = () => startStudy(); $('#pl-dash').onclick = renderDash;
         $('#pl-go').focus({ preventScroll: true });
         return;

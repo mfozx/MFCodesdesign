@@ -146,7 +146,7 @@ var SKILLS = {
 var TRAPS = {
   tense_mismatch: "Zaman uyumsuzluğu",
   form: "Yapı uymuyor",
-  wrong_relation: "Bağlaç ilişkisi ters",
+  wrong_relation: "Bağlaç uymuyor",
   collocation: "Yanlış eşdizim",
   context_misfit: "Bağlama uymuyor",
   in_text_not_answer: "Metinde geçiyor ama soruyu cevaplamıyor",
