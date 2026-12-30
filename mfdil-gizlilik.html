@@ -1,0 +1,83 @@
+---
+layout: null
+title: MFdil gizlilik politikası
+permalink: /projects/mfdil/gizlilik/
+---
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFdil gizlilik politikası</title>
+<meta name="description" content="MFdil hangi verileri tutar, ne için kullanır, kimlerle paylaşır ve nasıl silinir.">
+<style>
+:root{--bg:#F6F7F5;--sheet:#fff;--ink:#22252B;--ink-2:#555B66;--line:#DDE0DC;--a:#A83550}
+@media (prefers-color-scheme:dark){:root{--bg:#15181F;--sheet:#1D212B;--ink:#ECEDEF;--ink-2:#AEB4C0;--line:#343A47;--a:#F08CA1}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 20px 72px}
+h1{font-size:34px;line-height:1.15;margin:0 0 8px;text-wrap:balance}h2{font-size:21px;margin:38px 0 8px;scroll-margin-top:16px}
+p,ul{margin:0 0 14px}li{margin:0 0 6px}a{color:var(--a)}.muted{color:var(--ink-2)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;vertical-align:top;padding:11px 14px;border-top:1px solid var(--line)}tr:first-child th{border-top:0}
+.box{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:18px 0}
+</style>
+</head>
+<body><main>
+<p><a href="/projects/mfdil/">← MFdil</a></p>
+<h1>MFdil gizlilik politikası</h1>
+<p class="muted">Son güncelleme: 30 Aralık 2026. MFdil web sitesi, Android ve iOS uygulamaları için geçerlidir.</p>
+<div class="box"><b>Kısaca:</b> E-postanı ve çalışma kayıtlarını, seviyeni bulmak ve sana uygun soruyu seçmek için tutarız. Reklam ve izleme aracı yoktur, verin satılmaz. Hesabını ve verini uygulamadan silebilirsin.</div>
+
+<h2>Verini kim tutuyor?</h2>
+<p>MFdil, MFCodes (mfcodes.org) tarafından geliştirilir ve verinin sorumlusu MFCodes'tur. Sorular ve talepler için: <a href="/contact">iletişim sayfası</a>.</p>
+
+<h2>Hangi veriler tutulur, neden?</h2>
+<div class="wrap"><table>
+<tr><th>Veri</th><th>Neden</th></tr>
+<tr><td>E-posta adresi</td><td>Hesabına giriş ve şifre sıfırlama</td></tr>
+<tr><td>Şifre ve kurtarma kodu</td><td>Giriş. Kendileri değil, geri çevrilemeyen özetleri saklanır.</td></tr>
+<tr><td>Hedef puan, sınav tarihi, haftalık süre, girdiğin sınav puanları</td><td>Çalışma planı ve başlangıç seviyesi. Sınav tarihi ve eski puan isteğe bağlıdır.</td></tr>
+<tr><td>Cevapların, soruda geçen süre, denemelerin, kelimelerin ve işaretlerin</td><td>Seviye hesabı, soru seçimi, tekrar zamanları ve soru zorluğunun ayarlanması</td></tr>
+<tr><td>Yazdığın hata bildirimleri</td><td>Soruların düzeltilmesi</td></tr>
+<tr><td>IP adresi</td><td>Art arda giriş denemelerini ve toplu hesap açmayı sınırlamak. Sayaç süresi dolduktan sonra en geç birkaç saat içinde silinir.</td></tr>
+<tr><td>Tarayıcının bildirim adresi</td><td>Yalnız web sitesinde günlük hatırlatmayı açarsan. Uygulamalarda hatırlatma telefonunda kurulur, bize veri gelmez.</td></tr>
+</table></div>
+<p style="margin-top:14px">Konum, rehber, fotoğraf ya da reklam kimliği istenmez ve alınmaz.</p>
+<h2>Mikrofon ve parmak izi (yalnız uygulamalarda)</h2>
+<ul>
+<li><b>Telaffuz çalışması:</b> Mikrofon yalnız “Sen söyle” düğmesine bastığında, birkaç saniye açılır. Sesini telefonunun konuşma tanıma hizmeti (Android'de genellikle Google, iPhone'da Apple) yazıya çevirir ve bunun için kendi sunucusuna gönderebilir. MFdil sesini almaz, kaydetmez ve saklamaz.</li>
+<li><b>Uygulama kilidi:</b> Parmak izini ya da yüzünü telefonun doğrular. MFdil yalnız “doğrulandı” yanıtını görür.</li>
+</ul>
+
+<h2 id="yapay-zeka">Yapay zekâ</h2>
+<ul>
+<li><b>Öğretmene sor:</b> Yalnız sen istediğinde ve ilk kullanımda izin verdikten sonra çalışır. Sorunun metni, açıklaması ve seçtiğin şık bir yapay zekâ sağlayıcısına gönderilir. İzni Hesap ekranından geri alabilirsin.</li>
+<li><b>Kelime anlamı:</b> Sözlüğümüzde olmayan bir kelimeyi seçersen o kelime ve geçtiği soru cümlesi gönderilir.</li>
+<li><b>Yeni soru yazımı:</b> Yalnız konu ve zorluk gönderilir.</li>
+</ul>
+<p>Adın, e-postan, hesap bilgin ve çalışma geçmişin bu isteklere eklenmez. Kullanılabilecek sağlayıcılar: Cloudflare, Groq, Cerebras, Google, GitHub ve OpenAI. Sağlayıcı gönderilen soru metnini kendi modelini geliştirmek için kullanabilir.</p>
+<p>Yapay zekâ cevapları hatalı olabilir. Uygunsuz ya da yanlış bir cevabı altındaki “Bu cevabı bildir” düğmesiyle bize iletebilirsin.</p>
+
+<h2>Verin nerede durur, kimlerle paylaşılır?</h2>
+<ul>
+<li><b>Cloudflare:</b> Sunucu ve veritabanı. Verin Türkiye dışındaki sunucularda işlenebilir.</li>
+<li><b>Resend:</b> E-posta ile şifre sıfırlama açıksa, yalnız sıfırlama e-postasını göndermek için e-posta adresin.</li>
+<li><b>GitHub Pages ve Google Fonts:</b> Yalnız web sitesini açtığında sayfa ve yazı tipleri buralardan yüklenir; IP adresini görürler. Uygulamalarda yazı tipleri paketin içindedir.</li>
+<li><b>FormSubmit:</b> İletişim formunu doldurursan mesajın bu hizmet üzerinden bize ulaşır.</li>
+</ul>
+<p>Bunların dışında, yasal bir zorunluluk olmadıkça verin kimseyle paylaşılmaz. Bağlantılar şifrelidir (HTTPS).</p>
+
+<h2 id="silme">Ne kadar saklanır, nasıl silinir?</h2>
+<p>Verin hesabın açık olduğu sürece saklanır. Uygulamada sağ üstteki hesap simgesi → <b>Hesabımı sil</b> yolunu izlersen hesabın ve sana ait bütün kayıtlar hemen silinir. Uygulamaya giremiyorsan <a href="/projects/mfdil/hesap-sil/">hesap silme sayfasından</a> isteyebilirsin. Yedeklerdeki kopyalar en geç 30 gün içinde silinir.</p>
+<p>Kelime anlamı ve öğretmen cevapları gibi kimseye bağlı olmayan içerik silinmez. İçinde kişisel verin yoktur.</p>
+
+<h2>Hakların</h2>
+<p>6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi uyarınca verinin işlenip işlenmediğini öğrenebilir, bir kopyasını, düzeltilmesini ya da silinmesini isteyebilir, işlenmesine itiraz edebilirsin. <a href="/contact">İletişim sayfasından</a> yaz; en geç 30 gün içinde yanıtlarız. Yanıttan memnun kalmazsan Kişisel Verileri Koruma Kurulu'na şikâyet edebilirsin. Avrupa Birliği'ndeysen GDPR kapsamındaki aynı hakların geçerlidir.</p>
+
+<h2>Yaş</h2>
+<p>MFdil yetişkinlerin girdiği bir sınava hazırlık içindir ve 16 yaşından küçüklere yönelik değildir. 16 yaşından küçük birinin hesap açtığını öğrenirsek hesabı sileriz.</p>
+
+<h2>Değişiklikler</h2>
+<p>Politika değişirse bu sayfadaki tarih güncellenir. Yeni bir veri türü toplanacaksa önce uygulamada haber verilir.</p>
+<p class="muted">MFdil bağımsız bir çalışmadır. ÖSYM ile ya da başka bir kamu kurumuyla bağlantısı yoktur.</p>
+</main></body></html>

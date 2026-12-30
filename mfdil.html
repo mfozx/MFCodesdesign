@@ -7,7 +7,7 @@ permalink: /projects/mfdil/
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="MFdil: neyi neden çalışacağını söyleyen ücretsiz YDS hazırlığı. Zayıf konu, çeldirici analizi, mini, midi ve tam deneme, aralıklı kelime tekrarı.">
 <meta property="og:title" content="MFdil | MFCodes">
 <meta property="og:description" content="Zayıf konunu bulan, hatanın kökenine inen, kelimeleri unutmadan tekrar ettiren ücretsiz YDS hazırlığı.">
@@ -546,6 +546,12 @@ nav svg{width:18px;height:18px}
   nav .count{position:absolute;top:2px;left:calc(50% + 6px);margin:0}
   main{padding-top:14px}.exambar{top:0;margin-top:-14px}
 }
+.speak{display:grid;justify-items:center;gap:6px;margin:0 0 18px}.speak p{margin:0}
+/* Mağaza uygulaması: ekran durum çubuğunun altına kadar uzanır */
+.native body{padding-top:env(safe-area-inset-top)}.native .brand small,.native #o-lang option:disabled{display:none}
+.native .exambar{top:env(safe-area-inset-top)}
+.native .landing{display:flex;flex-direction:column}.native .authbox{order:-1;position:static}.native .land-scene{margin-bottom:0}
+.native button,.native nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (max-width:560px){
   h1{font-size:34px}.arch-top{grid-template-columns:1fr 1fr}.arch-top .sheet:last-child{grid-column:1/-1}
   .pieces{grid-template-columns:repeat(2,1fr)}.hub button{padding:14px}.archcard{grid-template-columns:1fr;padding:20px}.archcard .btn{width:100%}
@@ -677,6 +683,7 @@ nav svg{width:18px;height:18px}
       <div class="sheet authbox">
         <div class="tabs" role="tablist" aria-label="Hesap">
           <button role="tab" aria-selected="true" data-mode="login">Giriş yap</button>
+          <button role="tab" aria-selected="false" data-mode="register" hidden>Hesap aç</button>
           <button role="tab" aria-selected="false" data-mode="reset">Şifremi unuttum</button>
         </div>
         <form id="auth-form" novalidate>
@@ -688,9 +695,10 @@ nav svg{width:18px;height:18px}
           </div>
           <div id="password-wrap"><label for="password" id="password-label">Şifre</label>
           <input id="password" type="password" autocomplete="current-password" minlength="8" required></div>
+          <label id="accept-wrap" class="small" style="font-weight:400" hidden><input type="checkbox" id="accept"> <span><a href="https://mfcodes.org/projects/mfdil/gizlilik/" target="_blank" rel="noopener">Gizlilik politikasını</a> okudum, kabul ediyorum.</span></label>
           <div class="err" id="auth-err" role="alert"></div>
           <div class="actions" style="margin-top:6px"><button class="btn" id="auth-btn">Giriş yap</button><button type="button" class="link small" id="auth-alt" hidden></button></div>
-          <p class="note" id="auth-note">Hesaplar şu an davetle açılıyor; <a href="/contact">davet istemek için yaz</a>. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.</p>
+          <p class="note" id="auth-note">Hesaplar şu an davetle açılıyor; <a href="https://mfcodes.org/contact">davet istemek için yaz</a>. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.</p>
         </form>
       </div>
     </div>
@@ -700,7 +708,7 @@ nav svg{width:18px;height:18px}
   <section id="v-recovery" class="wrap narrow" hidden>
     <p class="label">Bir kez gösterilir</p>
     <h1>Kurtarma kodunu sakla</h1>
-    <p class="lede">E-posta ile şifre sıfırlama yok. Şifreni unutursan hesabına bu kodla girersin. Bir yere yaz ya da şifre yöneticine kaydet.</p>
+    <p class="lede">Şifreni unutursan hesabına bu kodla girersin. Bir yere yaz ya da şifre yöneticine kaydet.</p>
     <div class="sheet field">
       <div class="codebox" id="rc-code"></div>
       <div class="actions"><button class="btn ghost" id="rc-copy">Kopyala</button><button class="btn" id="rc-done">Kaydettim, devam et</button></div>
@@ -808,14 +816,16 @@ nav svg{width:18px;height:18px}
 
 <footer>
   <div class="wrap">
-    <a href="/">← mfcodes.org</a>
-    <span>Sorular bu proje için yazıldı; ÖSYM sorusu ya da telifli metin kullanılmaz. Kişisel bilgin yapay zekâya gönderilmez; öğretmene sorarsan yalnız soru ve seçtiğin şık gider. Kelime listesinin bir kısmı <a href="https://www.newgeneralservicelist.com/" rel="noopener">NGSL ve NAWL</a> (CC BY-SA 4.0), örnek cümlelerin bir kısmı <a href="https://tatoeba.org" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) kaynaklıdır.</span>
+    <span><a href="https://mfcodes.org/">← mfcodes.org</a> · <a href="https://mfcodes.org/projects/mfdil/gizlilik/">Gizlilik</a></span>
+    <span>Sorular bu proje için yazıldı; ÖSYM sorusu ya da telifli metin kullanılmaz. MFdil bağımsız bir çalışmadır; ÖSYM ile ya da başka bir kamu kurumuyla bağlantısı yoktur. Kişisel bilgin yapay zekâya gönderilmez; öğretmene sorarsan yalnız soru ve seçtiğin şık gider. Kelime listesinin bir kısmı <a href="https://www.newgeneralservicelist.com/" rel="noopener">NGSL ve NAWL</a> (CC BY-SA 4.0), örnek cümlelerin bir kısmı <a href="https://tatoeba.org" rel="noopener">Tatoeba</a> (CC BY 2.0 FR) kaynaklıdır.</span>
   </div>
 </footer>
 
 <script>
 (() => {
-  const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8787' : 'https://yds-ai.mfpl12.workers.dev';
+  // Mağaza uygulamasında (yds-ai/mobile) yerel köprü; tarayıcıda null.
+  const APP = window.mfdilApp ?? null;
+  const API = !APP && ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8787' : 'https://yds-ai.mfpl12.workers.dev';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1034,7 +1044,7 @@ nav svg{width:18px;height:18px}
         ? `Bu cihaz hazır: <b class="num">${p.items.length}</b> soru, <b class="num">${p.library.length}</b> okuma metni, <b class="num">${p.lexicon.length}</b> kelimelik sözlük, kelime grupların ve hata defterin. Son güncelleme ${fmtDate(p.at)}; internet varken kendiliğinden yenilenir.`
         : 'Seviyene uygun yaklaşık 300 soruyu, okuma metinlerini, sözlüğü, kelime gruplarını ve hata defterini bu cihaza indir. İnternet yokken çözdüklerin bağlantı gelince hesabına işlenir.'}</p>
       <div class="actions"><button class="btn ${p ? 'ghost' : ''}" id="of-get">${p ? 'Şimdi yenile' : 'Çevrimdışı kullanıma hazırla'}</button>${p ? '<button class="link small" id="of-del">Bu cihazdan sil</button>' : ''}</div>
-      <p class="note" id="of-msg">Denemeler, seviye ölçümü ve öğretmene sorma internet ister.${isIOS && !standalone() ? ' iPhone\'da önce ana ekrana ekle; yoksa Safari indirilenleri bir süre sonra silebilir.' : ''}</p>`;
+      <p class="note" id="of-msg">Denemeler, seviye ölçümü ve öğretmene sorma internet ister.${!APP && isIOS && !standalone() ? ' iPhone\'da önce ana ekrana ekle; yoksa Safari indirilenleri bir süre sonra silebilir.' : ''}</p>`;
     $('#of-get').onclick = async (e) => {
       const b = e.currentTarget;
       b.disabled = true; b.textContent = 'İndiriliyor…';
@@ -1052,7 +1062,7 @@ nav svg{width:18px;height:18px}
     };
   }
 
-  function setToken(t) { token = t; store.set('yds-token', t); }
+  function setToken(t) { token = t; store.set('yds-token', t); APP?.saveToken(t); }
 
   function toast(msg) {
     const t = document.createElement('div');
@@ -1146,6 +1156,7 @@ nav svg{width:18px;height:18px}
   }
 
   function paintOptions(root, r, chosen) {
+    if (chosen && root.isConnected && !root.closest('[data-i]')) APP?.haptic(r.correct);
     $$('.opt', root).forEach((el) => {
       const o = r.options.find((x) => x.key === el.dataset.k);
       el.classList.remove('picked');
@@ -1167,12 +1178,27 @@ nav svg{width:18px;height:18px}
       ${ai ? `<div class="tutor" data-tutor data-chosen="${r.chosen ?? ''}"><span class="label">Öğretmene sor</span>
         <div class="asks">${!r.correct && r.chosen ? `<button class="ask" data-ask="wrong">Neden ${r.chosen} değil?</button>` : ''}<button class="ask" data-ask="right">Neden ${r.answer}?</button><button class="ask" data-ask="rule">Kuralı anlat</button><button class="ask" data-ask="example">Benzer örnek ver</button></div>
         <div data-replies aria-live="polite"></div>
-        <p class="note">Yapay zekâ yazar, hata yapabilir. Yalnızca soru ve seçtiğin şık gönderilir.</p></div>` : ''}
+        <p class="note">Yapay zekâ yazar, hata yapabilir. Yalnızca soru ve seçtiğin şık gönderilir. <a href="https://mfcodes.org/projects/mfdil/gizlilik/#yapay-zeka" target="_blank" rel="noopener">Ayrıntı</a></p></div>` : ''}
       ${r.words?.length ? `<div class="words">${r.words.map((w) => `<button class="word" data-lemma="${esc(w.lemma)}"><b>${esc(w.lemma)}</b> · ${esc(w.sense)} <span>+ kelimelerime ekle</span></button>`).join('')}</div>` : ''}
       ${ai ? '<p class="note">Bilmediğin başka bir kelime varsa metinde üstüne çift tıkla (telefonda basılı tut), kelimelerine eklenir.</p>' : ''}
       ${flag ? `<div style="margin-top:12px"><button class="link small" data-flag>Bu soruda hata mı var?</button>
         <div data-flagbox hidden><textarea rows="2" aria-label="Sorunu yaz" placeholder="Sorun ne? Ör. iki şık da doğru olabilir"></textarea><p class="err" role="alert" data-flagerr style="margin:6px 0 0"></p><div class="actions" style="margin-top:8px"><button class="btn ghost" data-send>Bildir</button></div></div></div>` : ''}
     </div>`;
+  }
+
+  // Öğretmene ilk soruda bir kez: hangi verinin kime gittiği söylenir, onay alınmadan istek gitmez.
+  function askAiConsent(tutor) {
+    $('[data-consent]', tutor)?.remove();
+    return new Promise((done) => {
+      tutor.insertAdjacentHTML('beforeend', `<div class="reply" data-consent role="group" aria-label="Yapay zekâ izni"><p class="q">Bu cevabı yapay zekâ yazacak</p>
+        <p class="a">Sorunun metni ve seçtiğin şık, cevabı yazması için bir yapay zekâ sağlayıcısına (Cloudflare, Groq, Cerebras, Google, GitHub ya da OpenAI) gönderilir. Adın, e-postan ve çalışma geçmişin gönderilmez.</p>
+        <div class="actions" style="margin-top:10px"><button class="btn" data-yes>İzin ver ve sor</button><button class="btn ghost" data-no>Vazgeç</button></div></div>`);
+      const box = $('[data-consent]', tutor);
+      const end = (ok) => { if (ok) store.set('yds-ai-ok', '1'); box.remove(); done(ok); };
+      $('[data-yes]', box).onclick = () => end(true);
+      $('[data-no]', box).onclick = () => end(false);
+      $('[data-yes]', box).focus({ preventScroll: true });
+    });
   }
 
   function wireFeedback(root, itemId) {
@@ -1189,6 +1215,7 @@ nav svg{width:18px;height:18px}
     const tutor = $('[data-tutor]', root);
     if (tutor) $$('[data-ask]', tutor).forEach((b) => {
       b.onclick = async () => {
+        if (!store.get('yds-ai-ok') && !(await askAiConsent(tutor))) return;
         b.disabled = true;
         const box = document.createElement('div');
         box.className = 'reply busy';
@@ -1198,6 +1225,13 @@ nav svg{width:18px;height:18px}
           const r = await api('POST', '/api/why', { itemId, intent: b.dataset.ask, chosen: tutor.dataset.chosen || null });
           box.classList.remove('busy');
           $('.a', box).textContent = r.text;
+          box.insertAdjacentHTML('beforeend', '<button class="link small" data-aiflag>Bu cevabı bildir</button>');
+          $('[data-aiflag]', box).onclick = async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            try { await api('POST', '/api/flag', { itemId, about: 'why', reason: `${b.textContent}: ${r.text}` }); btn.outerHTML = '<p class="small muted">Bildirildi. Cevabı inceleyeceğiz.</p>'; }
+            catch (err) { btn.disabled = false; toast(err.message); }
+          };
           // Tekrarda şıklar karışıktır; öğretmen sorunun özgün harflerini kullanır.
           if (tutor.dataset.letters) box.insertAdjacentHTML('beforeend', `<p class="note">Öğretmenin harfleri ekrandakinden farklı olabilir. Onun harfi → ekrandaki: ${esc(tutor.dataset.letters)}</p>`);
         } catch (err) { box.remove(); b.disabled = false; toast(err.message); }
@@ -1274,10 +1308,11 @@ nav svg{width:18px;height:18px}
   }
 
   // ---------- okunuş: tarayıcının kendi İngilizce sesi (ağ ya da yapay zekâ yok) ----------
-  const canSay = 'speechSynthesis' in window;
+  const canSay = !!APP || 'speechSynthesis' in window;
   const SAY_ICON = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3z" fill="currentColor"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const sayBtn = (word) => (canSay ? `<button class="say" type="button" data-say="${esc(word)}" aria-label="${esc(word)} okunuşunu dinle" title="Dinle">${SAY_ICON}</button>` : '');
   function say(text) {
+    if (APP) return void APP.say(text); // Android'in web görünümünde tarayıcı sesi yok
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const voices = speechSynthesis.getVoices().filter((v) => /^en[-_]/i.test(v.lang));
@@ -1287,6 +1322,20 @@ nav svg{width:18px;height:18px}
     speechSynthesis.speak(u);
   }
   if (canSay) document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) { e.stopPropagation(); say(b.dataset.say); } }, true);
+
+  // ---------- telaffuz (yalnız uygulamada): kelimeyi söyle, telefonun konuşma tanıması ne duyduğunu yazsın ----------
+  const speakBox = (word) => (APP ? `<div class="speak" data-speak="${esc(word)}"><button class="btn ghost" type="button">Sen söyle</button><p class="small muted" role="status">Sesini telefonun konuşma tanıması yazıya çevirir; MFdil kaydetmez.</p></div>` : '');
+  if (APP) document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-speak] button');
+    if (!b) return;
+    const box = b.parentElement, out = $('p', box), word = box.dataset.speak;
+    b.disabled = true; b.textContent = 'Dinliyorum…';
+    out.textContent = `“${word}” de.`;
+    const r = await APP.listen(word).catch(() => ({ error: 'Dinleyemedim. Tekrar dene.' }));
+    b.disabled = false; b.textContent = 'Bir daha söyle';
+    out.textContent = r.error ?? (r.ok ? `✓ Anlaşıldı: ${word}` : r.heard ? `“${r.heard}” diye duydum. Önce dinle, sonra tekrar dene.` : 'Bir şey duyamadım. Biraz daha yüksek sesle dene.');
+    if (!r.error) APP.haptic(r.ok);
+  });
 
   // ---------- kelime kartı: metindeki kelimeye dokununca anlam + ekleme ----------
   // src.get(word) → {lemma, sense, pos, source, have}; src.add(word, sense?) → {lemma, sense, added}.
@@ -1435,11 +1484,13 @@ nav svg{width:18px;height:18px}
   // ---------- hesap ----------
   // reset: kurtarma kodu · mail: e-postaya bağlantı · confirm: bağlantıdan gelip yeni şifre
   let authMode = 'login';
+  let registration = false; // sunucuda kayıt açıksa /api/config açar
   let emailReset = false; // sunucu e-posta gönderebiliyorsa /api/config açar
   let resetToken = null;
-  const NOTE = 'Hesaplar şu an davetle açılıyor; <a href="/contact">davet istemek için yaz</a>. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.';
+  const NOTE = 'Hesaplar şu an davetle açılıyor; <a href="https://mfcodes.org/contact">davet istemek için yaz</a>. Yalnızca e-postan ve çalışma kayıtların tutulur. Kişisel bilgin yapay zekâya gönderilmez. Hesabını istediğin an tüm verinle silebilirsin.';
   const AUTH_TEXT = {
     login: { btn: 'Giriş yap', pw: 'Şifre', ac: 'current-password', note: NOTE },
+    register: { btn: 'Hesap aç', pw: 'Şifre (en az 8 karakter)', ac: 'new-password', note: 'Ücretsiz. Yalnızca e-postan ve çalışma kayıtların tutulur. Hesabını istediğin an tüm verinle silebilirsin.' },
     reset: { btn: 'Şifreyi değiştir ve gir', pw: 'Yeni şifre (en az 8 karakter)', ac: 'new-password', alt: 'Kodum yok, e-postama bağlantı gönder',
       note: 'Kurtarma kodunu hesabın açılırken aldın.' },
     mail: { btn: 'Sıfırlama bağlantısı gönder', alt: 'Kurtarma kodum var', note: 'Bağlantı 30 dakika geçerlidir ve bir kez kullanılır. Gelmezse gereksiz klasörüne bak.' },
@@ -1455,10 +1506,12 @@ nav svg{width:18px;height:18px}
     $('#email-wrap').hidden = mode === 'confirm';
     $('#password-wrap').hidden = mode === 'mail';
     $('#code-wrap').hidden = mode !== 'reset';
+    $('#accept-wrap').hidden = mode !== 'register';
+    $('[data-mode=register]').hidden = !registration;
     const alt = $('#auth-alt');
     alt.hidden = !(t.alt && emailReset);
     alt.textContent = t.alt ?? '';
-    $('#auth-note').innerHTML = mode === 'reset' && !emailReset ? t.note + ' Kodun yoksa hesabını açan kişiye yaz.' : t.note; // sabit metinler
+    $('#auth-note').innerHTML = mode === 'reset' && !emailReset ? t.note + ' Kodun yoksa <a href="https://mfcodes.org/contact">bize yaz</a>.' : mode === 'login' && registration ? AUTH_TEXT.register.note : t.note; // sabit metinler
     $('#auth-err').textContent = '';
     $('#auth-err').style.color = '';
   }
@@ -1491,10 +1544,11 @@ nav svg{width:18px;height:18px}
       return;
     }
     if (authMode === 'reset' && $('#code').value.replace(/[^a-z0-9]/gi, '').length !== 16) return void ($('#auth-err').textContent = 'Kurtarma kodu 16 karakterdir.');
+    if (authMode === 'register' && !$('#accept').checked) return void ($('#auth-err').textContent = 'Devam etmek için gizlilik politikasını onayla.');
     $('#auth-btn').disabled = true;
     try {
-      const path = { login: '/api/login', reset: '/api/reset' }[authMode];
-      const r = await api('POST', path, { email, password, ...(authMode === 'reset' ? { code: $('#code').value } : {}) });
+      const path = { login: '/api/login', register: '/api/register', reset: '/api/reset' }[authMode];
+      const r = await api('POST', path, { email, password, ...(authMode === 'reset' ? { code: $('#code').value } : authMode === 'register' ? { accept: true } : {}) });
       setToken(r.token); await claimOffline();
       $('#password').value = ''; $('#code').value = '';
       if (r.recoveryCode) showRecovery(r.recoveryCode, boot);
@@ -1982,6 +2036,7 @@ nav svg{width:18px;height:18px}
     const el = $('#streak');
     if (!h) { el.hidden = true; return; }
     const goal = h.goalMinutes;
+    APP?.reminder.studied(h.activeToday).catch(() => {});
     el.hidden = false;
     el.classList.toggle('idle', !h.activeToday);
     el.innerHTML = `<b class="num">${h.streak}</b>gün<span class="tm"> · <span class="num">${h.streakMinutes ?? 0}</span> dk</span><span class="sl">/</span><span class="td">bugün <span class="num">${h.todayMinutes}${goal ? `/${goal}` : ''}</span> dk</span>`
@@ -2053,8 +2108,10 @@ nav svg{width:18px;height:18px}
         <button class="btn ghost" id="new-code">${me.hasRecovery ? 'Yeni kurtarma kodu al' : 'Kurtarma kodu oluştur'}</button>
         <button class="btn danger" id="del">Hesabımı sil</button>
       </div>
+      <p class="note"><a href="https://mfcodes.org/projects/mfdil/gizlilik/" target="_blank" rel="noopener">Gizlilik politikası</a>${store.get('yds-ai-ok') ? ' · <button class="link small" id="ai-off">Yapay zekâ iznini geri al</button>' : ''}</p>
       <div data-confirm></div>`;
     $('#edit-profile').onclick = openOnboard;
+    if ($('#ai-off')) $('#ai-off').onclick = (e) => { store.set('yds-ai-ok', null); e.currentTarget.remove(); toast('İzin geri alındı. Öğretmene sorarsan yeniden sorulur.'); };
     $('#new-code').onclick = () => askPassword('f-code', me.hasRecovery ? 'Yeni kod oluşunca eski kodun hemen geçersiz olur.' : 'Kod bir kez gösterilir; bir yere kaydet.', 'Kodu oluştur', false, async (password) => {
       const { recoveryCode } = await api('POST', '/api/recovery-code', { password });
       $('[data-confirm]').innerHTML = `<div class="codebox" style="margin:14px 0 8px">${esc(recoveryCode)}</div><p class="note" style="margin:0">Bu kod bir kez gösterilir. Eski kod artık geçersiz.</p>`;
@@ -2070,14 +2127,41 @@ nav svg{width:18px;height:18px}
   // Servis çalışanı yalnız yayındaki adreste (/projects/mfdil/) kayıtlıdır; yerel dosyada bu bölüm bilgi verir.
   let installPrompt = null;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; if (!$('#v-account').hidden) renderPhone(); });
-  if ('serviceWorker' in navigator && location.pathname.endsWith('/')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !APP && location.pathname.endsWith('/')) navigator.serviceWorker.register('sw.js').catch(() => {});
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad kendini Mac olarak tanıtır
   const keyBytes = (b64) => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+  // Uygulamada hatırlatma telefonun kendi bildirimidir; sunucuya kayıt gerekmez.
+  async function renderAppReminder(box) {
+    const st = await APP.reminder.get();
+    box.innerHTML = `<span class="label">Günlük hatırlatma</span>
+      <div class="remind"><label class="chk"><input type="checkbox" id="ph-on" ${st.on ? 'checked' : ''}> Hatırlat</label>
+        <select id="ph-hour" aria-label="Hatırlatma saati">${Array.from({ length: 17 }, (_, k) => k + 7).map((h) => `<option value="${h}" ${h === st.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></div>
+      <p class="small muted" style="margin:6px 0 0">O gün hiç soru çözmediysen seçtiğin saatte tek bir bildirim gelir.</p>`;
+    const lk = await APP.lock.state();
+    box.insertAdjacentHTML('beforeend', `<span class="label" style="margin-top:22px">Uygulama kilidi</span>
+      <label class="chk"><input type="checkbox" id="ph-lock" ${lk.on ? 'checked' : ''} ${lk.can || lk.on ? '' : 'disabled'}> Parmak izi ya da yüz tanımayla aç</label>
+      <p class="small muted" style="margin:6px 0 0">${lk.can ? 'Uygulama açılırken ve 5 dakikadan uzun ara verince sorulur. Telefonun şifresi de çalışır.' : 'Önce telefonunun ayarlarından ekran kilidi kur.'}</p>`);
+    $('#ph-lock').onchange = async (e) => {
+      const c = e.currentTarget, on = c.checked;
+      if (!(await APP.lock.set(on))) { c.checked = !on; return toast('Doğrulanamadı'); }
+      toast(on ? 'Uygulama kilidi açık' : 'Uygulama kilidi kapandı');
+    };
+    const save = async () => {
+      const on = $('#ph-on').checked, h = Number($('#ph-hour').value);
+      const ok = await APP.reminder.set(on, h, !!me?.habit?.activeToday).catch(() => false);
+      if (on && !ok) { $('#ph-on').checked = false; return toast('Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.'); }
+      toast(on ? `Hatırlatma her gün ${String(h).padStart(2, '0')}:00'da` : 'Hatırlatma kapandı');
+    };
+    $('#ph-on').onchange = save;
+    $('#ph-hour').onchange = () => $('#ph-on').checked && save();
+  }
+
   async function renderPhone() {
     renderOffline();
     const box = $('#d-phone');
+    if (APP) return renderAppReminder(box);
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
     const canPush = reg && 'PushManager' in window && 'Notification' in window;
     const sub = canPush ? await reg.pushManager.getSubscription().catch(() => null) : null;
@@ -2338,7 +2422,7 @@ nav svg{width:18px;height:18px}
       box.innerHTML = `
         ${state.i === 0 ? `<div class="coach"><span class="label" style="flex:none;padding-top:3px">${opts.trap ? 'Strateji' : 'Neden'}</span><span><b>${esc(step.skillLabel)}</b>: ${esc(step.reason)}${opts.timed ? ' Süreli test: her soru için hedef süre işler; süre dolsa da cevaplayabilirsin.' : ''} <button class="link small" id="re-brief">Konu anlatımını aç</button></span></div><div id="brief-box"></div>` : ''}
         ${stripHtml()}
-        <div class="qhead"><span class="qno">${state.i + 1}</span><div class="qmeta"><span class="label">${esc(step.skillLabel)}</span><span class="small faint">${it.beta ? '<span class="tag" title="Yapay zekâ yazdı, iki ayrı model cevabı görmeden çözüp onayladı. Hata görürsen bildir.">Beta soru</span> ' : ''}${it.difficulty ? `zorluk <span class="num">${Math.round(it.difficulty)}</span>` : `${items.length} soruluk test`}<span class="keys"> · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele, <kbd>Enter</kbd> ile ilerle</span></span></div>${docThumb(Math.round((100 * (explainAtEnd ? state.i : state.results.filter((x) => x?.r.correct).length)) / items.length), TONE[FILE[it.skill]?.section] ?? '#EDBB55')}</div>
+        <div class="qhead"><span class="qno">${state.i + 1}</span><div class="qmeta"><span class="label">${esc(step.skillLabel)}</span><span class="small faint">${it.beta ? '<span class="tag" title="Yapay zekâ yazdı, iki ayrı model cevabı görmeden çözüp onayladı. Hata görürsen bildir.">Yapay zekâ sorusu</span> ' : ''}${it.difficulty ? `zorluk <span class="num">${Math.round(it.difficulty)}</span>` : `${items.length} soruluk test`}<span class="keys"> · <kbd>A</kbd>–<kbd>E</kbd> ile seç, <kbd>Shift</kbd>+harf ile ele, <kbd>Enter</kbd> ile ilerle</span></span></div>${docThumb(Math.round((100 * (explainAtEnd ? state.i : state.results.filter((x) => x?.r.correct).length)) / items.length), TONE[FILE[it.skill]?.section] ?? '#EDBB55')}</div>
         ${opts.timed ? '<div class="timer" aria-hidden="true"><i id="tm-bar"></i></div><p class="small faint timer-t" id="tm-t"></p>' : ''}
         ${passageHtml(it)}
         <p class="stem">${gaps(esc(it.stem))}</p>
@@ -3397,6 +3481,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
       const last = round >= total && i + 1 >= order.length;
       $('#s-card').innerHTML = `<div class="index">
           <div class="lemma">${esc(w.lemma)}${sayBtn(w.lemma)}${w.pos ? `<span class="pos">${esc(POS_TR[w.pos] || w.pos)}</span>` : ''}</div>
+          ${speakBox(w.lemma)}
           <div id="front"><p class="muted" style="margin:0 0 18px">Anlamını hatırlamaya çalış, sonra kartı çevir. Bakmadan geçtiğin kelime bilinmiş sayılmaz.</p><div class="actions" style="justify-content:center;margin:0"><button class="btn" id="reveal">Kartı çevir <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-skip">${last ? 'Bakmadan bitir' : 'Bakmadan geç'} <kbd style="color:inherit;border-color:currentColor">→</kbd></button></div></div>
           <div id="back" hidden><p class="sense">${esc(w.sense)}</p>${ex ? `<p class="ex">${ex}</p>` : ''}${w.exampleTr ? `<p class="ex-tr">${esc(w.exampleTr)}</p>` : ''}${w.exampleSrc ? `<p class="ex-src">Örnek: <a href="https://tatoeba.org/tr/sentences/show/${Number(w.exampleSrc.id)}" target="_blank" rel="noopener">Tatoeba #${Number(w.exampleSrc.id)}</a>, ${esc(w.exampleSrc.by)} · CC BY 2.0 FR</p>` : ''}
             <div class="actions" style="justify-content:center;margin:0">${intro ? '<button class="btn" id="s-next">Tamam, birazdan sorulacak</button>' : '<button class="btn" id="s-next">Bildim <kbd style="color:inherit;border-color:currentColor">Boşluk</kbd></button><button class="btn ghost" id="s-miss">Bilemedim <kbd>←</kbd></button>'}</div></div>
@@ -3535,10 +3620,14 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     if (me.profile.target_score == null) return openOnboard();
     if (!openHash()) renderDash();
     paintNet();
+    // Uygulama internetsiz de açılsın diye paket ilk girişte kendiliğinden iner.
+    if (APP && !off.pack && !isDown()) fetchPack().catch(() => {});
     refreshPack().catch(() => {});
   }
-  api('GET', '/api/config').then((c) => { emailReset = !!c.emailReset; if (['reset', 'mail'].includes(authMode)) setMode(authMode); }).catch(() => {});
-  loadOffline().then(boot);
+  api('GET', '/api/config').then((c) => { emailReset = !!c.emailReset; registration = !!c.registration; if (authMode !== 'confirm') setMode(authMode); }).catch(() => {});
+  // Android geri tuşu: ana ekranda uygulamadan çıkar (false), başka yerde bir önceki ekrana döner.
+  APP?.onBack(() => { if (!token || !$('#v-dash').hidden || !$('#v-auth').hidden) return false; history.length > 1 ? history.back() : renderDash(); return true; });
+  Promise.resolve(APP?.restoreToken(token)).then((t) => { if (t && !token) { token = t; store.set('yds-token', t); } }).catch(() => {}).then(loadOffline).then(boot);
 })();
 </script>
 </body>
