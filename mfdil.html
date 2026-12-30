@@ -658,7 +658,7 @@ nav svg{width:18px;height:18px}
         <p class="label">Ücretsiz YDS hazırlığı</p>
         <h1>Silinen bir arşivi onarırken YDS'ye hazırlan</h1>
         <p class="lede">Selkery adasının arşivinde okunmayan yazılar siliniyor. Bir konuyu öğrendikçe o konunun dosyası okunur, unutmaya başladığında solar. Sıradaki işi sistem seçer ve nedenini söyler.</p>
-        <ul class="facts"><li>2.800+ soru, seviyene göre seçilir</li><li>Sınavın 10 bölümü, 22 konu</li><li>549 çekirdek kelime, bağlaç atölyesi</li><li>Mini, midi ve tam deneme, konu seçerek</li></ul>
+        <ul class="facts"><li>2.900+ soru, seviyene göre seçilir</li><li>Sınavın 10 bölümü, 22 konu</li><li>1.500+ çekirdek kelime, bağlaç atölyesi</li><li>Mini, midi ve tam deneme, konu seçerek</li></ul>
 
         <div class="sheet demo" id="demo" aria-labelledby="demo-label">
           <div class="qhead"><span class="qno">1</span><div class="qmeta"><span class="label" id="demo-label">Kayıt olmadan dene</span><span class="small muted">Kelime · bağlama uygun sözcük</span></div></div>
@@ -3345,11 +3345,26 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
       const n = Math.round(Number(e.target.value));
       if (n >= 1 && n <= 20) { total = Math.max(n, round); pos(); }
     };
+    // Kelimenin cümledeki biçimi: kurallı çekim gövdeden, kuralsız fiil tablodan bulunur; kalıpta (break out) parçalar da
+    // yan yana olmalı. Bulunmazsa boşluk açılmaz, kelime anlamdan sorulur.
+    const IRREGULAR = { bear: 'bore|borne', blow: 'blew|blown', break: 'broke|broken', bring: 'brought', catch: 'caught', come: 'came|coming', cut: 'cutting', deny: 'denied|denies', die: 'dying', do: 'did|does|done|doing', draw: 'drew|drawn', fall: 'fell|fallen', find: 'found', flee: 'fled', get: 'got|getting', give: 'gave|given|giving', go: 'went|gone|goes|going', grow: 'grew|grown', hang: 'hung', hold: 'held', keep: 'kept', lay: 'laid', lead: 'led', leave: 'left', let: 'letting', lose: 'lost|losing', make: 'made|making', meet: 'met', pay: 'paid', put: 'putting', run: 'ran|running', see: 'saw|seen', sell: 'sold', set: 'setting', shut: 'shutting', stand: 'stood', stick: 'stuck', take: 'took|taken|taking', tear: 'tore|torn', think: 'thought', throw: 'threw|thrown', wear: 'wore|worn', write: 'wrote|written|writing', bury: 'buried|buries', carry: 'carried|carries' };
+    const formsOf = (head) => {
+      const safe = head.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (IRREGULAR[head]) return `${safe}(?:s|es|d|ed|ing)?|${IRREGULAR[head]}`;
+      return head.length < 4 ? `${safe}[a-z]{0,4}` : `${head.slice(0, Math.max(4, head.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[a-z]*`;
+    };
+    const blankOf = (w) => {
+      if (!w.example) return null;
+      const [head, ...rest] = w.lemma.split(' ');
+      const tail = rest.map((x) => '\\s+' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
+      const m = w.example.match(new RegExp(`\\b(?:${formsOf(head)})${tail}\\b`, 'i'));
+      return m && { before: w.example.slice(0, m.index), word: m[0], after: w.example.slice(m.index + m[0].length) };
+    };
     const exHtml = (w) => {
       if (!w.example) return '';
-      const head = w.lemma.split(' ')[0];
-      const stem = head.slice(0, Math.max(4, head.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return esc(w.example).replace(new RegExp(`\\b(${stem}\\w*)`, 'i'), '<mark>$1</mark>');
+      const b = blankOf(w);
+      if (b) return `${esc(b.before)}<mark>${esc(b.word)}</mark>${esc(b.after)}`;
+      return esc(w.example).replace(new RegExp(`\\b(${formsOf(w.lemma.split(' ')[0])})\\b`, 'i'), '<mark>$1</mark>');
     };
     // Tur bittiyse yenisine geçer; bütün turlar bittiyse false.
     let missed = new Set();
@@ -3402,17 +3417,11 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
         if (!$('#front').hidden) e.key === ' ' ? reveal() : next(); else knew();
       };
     };
-    // Boşluk: kelimenin cümledeki biçimi (tek kelimelik lemma); bulunmazsa anlamdan sorulur.
-    const blankOf = (w) => {
-      if (!w.example || w.lemma.includes(' ')) return null;
-      const stem = w.lemma.slice(0, Math.max(4, w.lemma.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const m = w.example.match(new RegExp(`\\b${stem}[a-z]*`, 'i'));
-      return m && { before: w.example.slice(0, m.index), word: m[0], after: w.example.slice(m.index + m[0].length) };
-    };
     const quiz = (w, meaning) => {
       const b = meaning ? null : blankOf(w);
       // Çeldiriciler: önce aynı türden kelimeler, sonra diğerleri; anlamı aynı olanlar alınmaz.
-      const others = shuffle(pool.filter((x) => x.lemma !== w.lemma && x.sense !== w.sense));
+      const others = shuffle(pool.filter((x) => x.lemma !== w.lemma && x.sense !== w.sense))
+        .sort((x, y) => (y.lemma.includes(' ') === w.lemma.includes(' ')) - (x.lemma.includes(' ') === w.lemma.includes(' '))); // kalıba kalıp şık
       const pick = [...others.filter((x) => w.pos && x.pos === w.pos), ...others.filter((x) => !w.pos || x.pos !== w.pos)].filter((x, k, l) => l.findIndex((y) => y.sense === x.sense) === k).slice(0, 3);
       const opts = shuffle([w, ...pick]).map((x, k) => ({ key: KEYS[k], text: meaning ? x.sense : x.lemma, ok: x === w }));
       const last = round >= total && i + 1 >= order.length;

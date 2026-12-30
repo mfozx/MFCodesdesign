@@ -1,7 +1,7 @@
 // MFdil servis çalışanı: sayfa, çevrimdışı mantığı (offline.js) ve yazı tipleri çevrimdışı açılır. API isteklerinin çevrimdışı
 // karşılığı sayfadadır (IndexedDB'deki paket); burada yalnız eskiden indirilen okuma metinleri kalır.
 // Sayfa: önce ağ, yoksa önbellek. Okuma listesi ve metinler: önce ağ, yoksa önbellek (açılan ya da indirilen metinler).
-const SHELL = 'mfdil-shell-v5';
+const SHELL = 'mfdil-shell-v6';
 const FONTS = 'mfdil-fonts';
 const SLOW = 4000; // bağlantı var görünüp cevap gelmiyorsa bu süreden sonra önbellek açılır
 const LIB = 'mfdil-lib'; // çıkışta sayfa siler (kişisel veri)
