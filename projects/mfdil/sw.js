@@ -1,7 +1,7 @@
-// MFdil servis çalışanı: sayfa, çevrimdışı mantığı (offline.js) ve yazı tipleri çevrimdışı açılır. API isteklerinin çevrimdışı
+// Patice servis çalışanı: sayfa, çevrimdışı mantığı (offline.js) ve yazı tipleri çevrimdışı açılır. API isteklerinin çevrimdışı
 // karşılığı sayfadadır (IndexedDB'deki paket); burada yalnız eskiden indirilen okuma metinleri kalır.
 // Sayfa: önce ağ, yoksa önbellek. Okuma listesi ve metinler: önce ağ, yoksa önbellek (açılan ya da indirilen metinler).
-const SHELL = 'mfdil-shell-v6';
+const SHELL = 'mfdil-shell-v7';
 const FONTS = 'mfdil-fonts';
 const SLOW = 4000; // bağlantı var görünüp cevap gelmiyorsa bu süreden sonra önbellek açılır
 const LIB = 'mfdil-lib'; // çıkışta sayfa siler (kişisel veri)
@@ -53,13 +53,15 @@ self.addEventListener('fetch', (e) => {
 // Günlük hatırlatma (Web Push): sunucu yalnız bildirimi tetikler, metin burada yazılır.
 self.addEventListener('push', (e) => {
   const d = e.data ? e.data.json() : {};
-  e.waitUntil(self.registration.showNotification(d.title || 'MFdil', {
-    body: d.body || 'Bugünkü çalışman seni bekliyor.',
+  // Son yavrunun adını sayfa bu cihaza yazar; yoksa genel metin.
+  const pet = caches.open('mfdil-pet').then((c) => c.match('pet')).then((r) => r?.text()).catch(() => null);
+  e.waitUntil(pet.then((name) => self.registration.showNotification(d.title || (name ? `${name} seni bekliyor` : 'Patice'), {
+    body: d.body || (name ? 'Kısa bir çalışma yap, adana yeni bir arkadaş gelsin.' : 'Bugünkü çalışman seni bekliyor.'),
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     tag: 'mfdil-daily',
     data: { url: './' },
-  }));
+  })));
 });
 
 self.addEventListener('notificationclick', (e) => {

@@ -251,6 +251,21 @@ var spareItems = (opts, items) => pickItems({
   count: Math.floor(items.length / 2),
   offset: () => SPARE_OFFSET
 });
+function pickPassages({ pool, ratingOf, seenIds = /* @__PURE__ */ new Set(), count = 4 }) {
+  const texts = /* @__PURE__ */ new Map();
+  for (const it of pool) {
+    if (!it.skill.startsWith("reading.") || !it.passage || seenIds.has(it.id) || it.use !== "practice" || !(it.status === "core" || it.status === "beta")) continue;
+    texts.set(it.passage, [...texts.get(it.passage) ?? [], it]);
+  }
+  const off = (l) => Math.abs(l.reduce((s, it) => s + it.difficulty - ratingOf(it.skill), 0) / l.length - PRACTICE_OFFSET);
+  const out = [];
+  for (const l of [...texts.values()].sort((a, b) => b.length - a.length || off(a) - off(b)).slice(0, 12).sort((a, b) => off(a) - off(b))) {
+    if (out.length >= count) break;
+    out.push(...l.sort((a, b) => a.id.localeCompare(b.id)));
+  }
+  return out;
+}
+var PASSAGE_STEP = { phase: "practice", skill: "reading.detail", skillLabel: "Paragraf okuma", reason: "Metin bir kez okunur, soruları art arda gelir; sınavdaki gibi." };
 function cost(item, target, dueLemmas) {
   const due = (item.words ?? []).filter((w) => dueLemmas.has(w.lemma)).length;
   return Math.abs(item.difficulty - target) / 100 - Math.min(MAX_DUE_BONUS, due * DUE_WORD_BONUS);
@@ -596,11 +611,53 @@ function findSentence(texts, word) {
   return null;
 }
 
+// src/core/island.js
+var FOCUS_MINUTES = [5, 10, 15, 20, 25, 30, 45, 60];
+var TEMPERS = ["uykucu", "merakli", "utangac", "oyuncu"];
+var BREEDS = { tekir: 0, sarman: 0, sokak: 0, golden: 20, van: 30, kangal: 45, ankara: 60 };
+var EVENTS = [
+  { id: "yilbasi", pet: "yil", from: "12-20", to: "01-07" },
+  { id: "ramazan", pet: "bayram", from: "2027-03-08", to: "2027-03-12" },
+  { id: "cocuk", pet: "cocuk", from: "04-20", to: "04-26" },
+  { id: "kurban", pet: "bayram", from: "2027-05-15", to: "2027-05-20" },
+  { id: "hayvan", pet: "hayvan", from: "10-01", to: "10-07" },
+  { id: "cumhuriyet", pet: "cumhuriyet", from: "10-25", to: "10-31" }
+];
+var EVENT_PETS = [...new Set(EVENTS.map((e) => e.pet))];
+function eventOn(day) {
+  const e = EVENTS.find(({ from, to }) => {
+    const d = from.length > 5 ? day : day.slice(5);
+    return from <= to ? d >= from && d <= to : d >= from || d <= to;
+  });
+  if (!e) return null;
+  const y = Number(day.slice(0, 4)), full = e.to.length > 5 ? e.to : `${e.from > e.to && day.slice(5) >= e.from ? y + 1 : y}-${e.to}`;
+  return { id: e.id, pet: e.pet, until: full };
+}
+var foodFor = (minutes, correct) => minutes * 2 + Math.min(correct, minutes * 4);
+var canCome = (kind, owned, day) => BREEDS[kind] === 0 || kind in BREEDS && owned.includes(kind) || EVENT_PETS.includes(kind) && eventOn(day)?.pet === kind;
+var cleanName = (s) => typeof s === "string" ? s.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 14) : "";
+var SLACK = 3e3;
+function newPet(p, { owned, lastEnd = 0, correct, now }) {
+  const start = Date.parse(p.start), minutes = Number(p.minutes);
+  if (!FOCUS_MINUTES.includes(minutes)) return "Süre geçersiz";
+  if (!(start > 0) || now - start < minutes * 6e4 - SLACK) return "Çalışma süresi dolmadan yavru gelmez";
+  if (start < lastEnd - SLACK) return "Bu süre daha önce sayıldı";
+  if (!canCome(p.kind, owned, dayOf2(new Date(start)))) return "Bu yavru şu an gelemez";
+  return {
+    kind: p.kind,
+    minutes,
+    correct,
+    food: foodFor(minutes, correct),
+    name: cleanName(p.name) || "Minnoş",
+    temper: TEMPERS.includes(p.temper) ? p.temper : TEMPERS[0]
+  };
+}
+
 // src/offline.js
 var BLOCK = { short: 5, long: 10 };
 var LIST_LIMIT = 40;
 var HARD = 2;
-var emptyLocal = () => ({ attempts: [], items: {}, words: null, added: [], groups: {}, sched: {}, hard: {}, marks: {}, briefs: [] });
+var emptyLocal = () => ({ attempts: [], items: {}, words: null, added: [], groups: {}, sched: {}, hard: {}, marks: {}, briefs: [], island: null });
 var fail = (msg) => {
   throw Object.assign(new Error(msg), { offline: true });
 };
@@ -716,6 +773,10 @@ function next(s, q) {
     if (!items2.length) return { exhausted: true, offline: true };
     return { step: { phase: "practice", skill: items2[0].skill, skillLabel: `Tuzak: ${TRAPS[trap]}`, reason: TRAP_TIPS[trap] }, items: items2, explainAtEnd };
   }
+  if (q.get("section") === "reading") {
+    const items2 = pickPassages({ pool, ratingOf: L.of, seenIds });
+    return items2.length ? { step: PASSAGE_STEP, items: items2, explainAtEnd } : { exhausted: true, offline: true };
+  }
   const chosen = q.get("skill");
   const skills = Object.keys(SKILLS).filter((k) => (!chosen || k === chosen) && pool.some((it) => it.skill === k && !seenIds.has(it.id)));
   if (!skills.length) return { exhausted: true, offline: true };
@@ -743,7 +804,28 @@ function next(s, q) {
   return { ...out, items, spare: spareItems(query, items), explainAtEnd };
 }
 var dueWords = (d) => d.words.filter((w) => w.isDue);
+var islandOf = (s) => ({ ...s.local.island ?? s.pack.island ?? fail("Ada için bir kez internete bağlanman gerek"), event: eventOn(dayOf2(new Date(s.now))) });
 var ROUTES = {
+  "GET /api/island": islandOf,
+  "POST /api/island/pet": (s, q, b) => {
+    const isl = islandOf(s), at = Date.parse(b.at);
+    if (isl.pets.some((p) => p.id === b.op)) return isl;
+    const correct = s.local.attempts.filter((a) => a.mode === "practice" && a.correct && a.at >= b.start && a.at <= b.at).length;
+    const pet = newPet(b, { owned: isl.owned, lastEnd: isl.pets.length ? Date.parse(isl.pets.at(-1).at) : 0, correct, now: at });
+    if (typeof pet === "string") fail(pet);
+    const { food, ...row } = pet;
+    return s.local.island = { ...isl, pets: [...isl.pets, { ...row, id: b.op, at: b.at }], count: isl.count + 1, minutes: isl.minutes + row.minutes, food: isl.food + food, next: null };
+  },
+  "POST /api/island/name": (s, q, b) => {
+    const isl = islandOf(s);
+    s.local.island = { ...isl, pets: isl.pets.map((p) => p.id === b.id ? { ...p, name: b.name } : p) };
+    return { ok: true };
+  },
+  "POST /api/island/prefs": (s, q, b) => {
+    const { op, at, ...prefs } = b;
+    s.local.island = { ...islandOf(s), ...prefs };
+    return { ok: true };
+  },
   "GET /api/me": (s) => {
     const d = wordsOf(s);
     const due = dueWords(d);
