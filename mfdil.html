@@ -787,7 +787,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
       <label for="o-lang">Dil</label>
       <select id="o-lang"><option value="en">İngilizce</option><option value="es" disabled>İspanyolca (yakında)</option></select>
       <div class="row">
-        <div><label for="o-target">Hedef puan</label><input id="o-target" type="number" min="0" max="100" step="5" value="60" required></div>
+        <div><label for="o-target">Hedef puan</label><input id="o-target" type="number" min="0" max="100" step="1" value="60" required></div>
         <div><label for="o-date">Sınav tarihi (biliyorsan)</label><input id="o-date" type="date"></div>
       </div>
       <p class="small muted" id="o-need" style="margin:10px 0 0"></p>
@@ -1182,7 +1182,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
     window.scrollTo(0, 0);
   }
   document.addEventListener('keydown', (e) => {
-    if (!keyHandler || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (!keyHandler || ask.open || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     // Odaktaki düğme kendi işini yapsın: Boşluk/Enter "Bilemedim" üstündeyken "Bildim" sayılmasın.
     if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button, a, summary, [role=button]')) return;
     keyHandler(e);
@@ -1986,7 +1986,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
   const petForPush = (name) => window.caches && caches.open('mfdil-pet').then((c) => (name ? c.put('pet', new Response(name)) : c.delete('pet'))).catch(() => {});
 
   let sayT;
-  function say(text) { const el = $('#isl-say'); el.textContent = text; el.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { el.hidden = true; }, 4500); }
+  function bubble(text) { const el = $('#isl-say'); el.textContent = text; el.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { el.hidden = true; }, 4500); }
   const food = (n) => `<svg class="bowl" viewBox="0 0 40 26" aria-hidden="true"><path d="M8 12c2-10 22-14 25 0z" fill="#9A6440"/><circle cx="15" cy="8" r="3" fill="#B97E52"/><circle cx="23" cy="6" r="3" fill="#B97E52"/><path d="M3 11h34l4 14H-1z" fill="#C9506A"/><path d="M27 11h10l4 14H29z" fill="#96354C"/></svg><span class="num">${n}</span><span class="vh"> mama</span>`;
   const pickerHtml = () => `<div class="dur" role="group" aria-label="Çalışma süresi"><button data-d="-1" aria-label="Süreyi azalt">−</button><b aria-live="polite"></b><button data-d="1" aria-label="Süreyi artır">+</button></div>`;
   function wirePicker(root) {
@@ -2050,7 +2050,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
     if (g) {
       const p = isl.pets.find((x) => x.id === g.dataset.id);
       ISL.love(g, ISL.T[p.kind].dog);
-      say(`${p.name}, ${ISL.HUY[p.temper]} ${ISL.T[p.kind].n.toLocaleLowerCase('tr-TR')}. Birlikte ${p.minutes} dakika çalıştınız.`);
+      bubble(`${p.name}, ${ISL.HUY[p.temper]} ${ISL.T[p.kind].n.toLocaleLowerCase('tr-TR')}. Birlikte ${p.minutes} dakika çalıştınız.`);
     } else if (c) ISL.love(c);
   };
   $('#isl-goal').onclick = () => renderGoal();
@@ -2094,6 +2094,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
           try { await api('POST', '/api/island/name', { id: p.id, name }); if (p.id === isl.pets.at(-1).id) petForPush(name); renderAlbum(); } catch (err) { toast(err.message); }
         },
       });
+      $('#ak-nm').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#ak-ok').click(); } };
     }));
   }
 
@@ -2124,7 +2125,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
         <div class="actions" style="margin-bottom:0"><button class="link small" id="gl-plan">Bütün haftaları gör</button></div></div>` : ''}
       <form class="sheet field" id="gl-form"><h2>Sınav ve hedef</h2>
         <div class="row"><div><label for="gl-date">Sınav tarihi</label><input id="gl-date" type="date" value="${esc(p.exam_date ?? '')}"></div>
-        <div><label for="gl-target">Hedef puan</label><input id="gl-target" type="number" min="0" max="100" step="5" required value="${p.target_score}"></div></div>
+        <div><label for="gl-target">Hedef puan</label><input id="gl-target" type="number" min="0" max="100" step="1" required value="${p.target_score}"></div></div>
         <label for="gl-week">Haftada ayırabileceğin süre</label><select id="gl-week">${$('#o-weekly').innerHTML}</select>
         <div class="err" id="gl-err" role="alert"></div><div class="actions"><button class="btn">Kaydet</button></div></form>`;
     const w = $('#gl-week');
@@ -2139,7 +2140,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
       catch (err) { $('#gl-err').textContent = err.message; }
     };
   }
-  const daysTo = (iso) => (iso ? Math.ceil((new Date(iso) - new Date()) / 864e5) : null);
+  const daysTo = (iso) => (iso ? Math.round((Date.parse(iso) - Date.parse(trDay())) / 864e5) : null); // Türkiye gününe göre
   // Günün üç adımı: ada, hedef ekranı ve süre tahmini aynı hesabı kullanır.
   function todayPlan(rep) {
     const day = dailyState(), review = Math.min(rep.review.due, dailyMax().review), words = Math.min(me.dueWords, DAILY_MAX.group), test = dailyMax().test;
@@ -2150,12 +2151,15 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
     ].map((s) => ({ ...s, done: s.k in day.steps })).map((s) => ({ ...s, n: s.n || (s.done ? 1 : 0) }));
     return { day, steps, mins: Math.max(3, Math.round(review * 0.8 + words * 0.25 + test)) };
   }
+  let introSeen = null; // kayıt gitmese de aynı oturumda bir kez
   function runIntro() {
-    ISL.intro((kind) => {
+    ISL.intro(async (kind) => {
+      introSeen = me.email;
       isl.intro = true;
       if (kind && !isl.next) isl.next = kind;
-      api('POST', '/api/island/prefs', { intro: true, ...(kind && isl.next === kind && { next: kind }) }).catch(() => {});
-      renderDash();
+      // Kayıt beklenir: ada hemen yeniden okununca tanıtım ikinci kez açılıyordu.
+      await api('POST', '/api/island/prefs', { intro: true, ...(kind && isl.next === kind && { next: kind }) }).catch(() => {});
+      if (curView() === 'dash') renderDash();
     });
   }
 
@@ -2409,7 +2413,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
     const [a, b] = LADDER.map((o) => lv.general + o);
     return `<div class="lv"><h2>Seviyen <span class="num">${lv.general}</span>${lv.settled ? '' : ' <span class="tag">tahmini</span>'}</h2>
       <div class="lvbar" role="img" aria-label="Seviyen ${lv.general}. Sınavın tipik sorusu ${lv.exam}, ${target} puan için gereken yaklaşık ${lv.target}."><i class="climb" style="left:${at(a)}%;width:${(at(b) - at(a)).toFixed(1)}%"></i><i class="tick" style="left:${at(lv.exam)}%"></i><i class="tick goal" style="left:${at(lv.target)}%"></i><i class="me" style="left:${at(lv.general)}%"></i></div>
-      <ul class="lvkey"><li><i class="climb"></i>testlerin <span class="num">${a}</span> ile <span class="num">${b}</span> arasında tırmanır</li><li><i class="tick"></i>sınavın tipik sorusu <span class="num">${lv.exam}</span></li><li><i class="tick goal"></i>${target} puan için yaklaşık <span class="num">${lv.target}</span></li></ul>
+      <ul class="lvkey"><li><i class="climb"></i><div>testlerin <span class="num">${a}</span> ile <span class="num">${b}</span> arasında tırmanır</div></li><li><i class="tick"></i>sınavın tipik sorusu <span class="num">${lv.exam}</span></li><li><i class="tick goal"></i>${target} puan için yaklaşık <span class="num">${lv.target}</span></li></ul>
       ${lv.settled ? '' : '<p class="small muted">İlk günlerde her testle yerine oturur.</p>'}</div>`;
   }
 
@@ -2441,7 +2445,7 @@ body:has(.passage) #fbar .pt,body:has(.rtext) #fbar .pt{display:none}
     const DAY_TR = { done: 'çalışıldı', rest: 'dinlenme', miss: 'boş', today: 'bugün', next: '' };
     if (view === 'dash') {
       paintIsland({ p, days, canPlace, canDaily, fresh, day, todo, mins });
-      if (!isl.intro) runIntro();
+      if (!isl.intro && introSeen !== me.email) runIntro();
     }
     $('#d-today').hidden = fresh;
     $('#d-today').innerHTML = `<h2>${day.finished ? 'Bugünün işi bitti' : 'Bugünün işi'}</h2>
@@ -4177,6 +4181,7 @@ ${off.pack ? '' : '<p class="small muted" style="margin:0 0 10px"><button class=
     }
     setStreak(me.habit); streakAt = Date.now();
     if (me.profile.target_score == null) return openOnboard();
+    fo = isl = newcomer = null; // oturum düşüp başka hesapla girilmiş olabilir; süre cihazdaki kayıttan sürer
     resumeFocus();
     if (!openHash()) renderDash();
     paintNet();
